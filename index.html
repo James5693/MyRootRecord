@@ -91,12 +91,25 @@ a.tile,a.row{color:inherit;text-decoration:none}
 .strips{display:grid;gap:8px;margin:0 0 14px}
 .strip{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;background:var(--glass);border:1px solid rgba(167,201,122,.35);border-radius:16px;overflow:hidden}
 .strip .lmain{display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:52px}
-.strip .lmain .pill{min-width:0;min-height:32px;padding:0 10px;border-radius:10px;font-size:13px}
+.strip .lmain .pill{flex:none;min-width:58px;min-height:32px;padding:0 10px;border-radius:10px;font-size:13px}
 .strip .stext{display:grid;min-width:0;line-height:1.25}
 .strip .stext b,.strip .stext small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .strip .stext b{font-weight:600;font-size:15px}
 .strip .stext small{font-size:12.5px;color:var(--ink3)}
 .strip .lres{border-top:0;border-left:1px solid var(--line);min-height:52px;padding:0 14px;font-size:14.5px}
+.strips.full .strip{grid-template-columns:minmax(0,1fr) auto}
+.strips.full .lmain{grid-row:1;min-height:0;padding:10px 10px 4px}
+.strips.full .lres{grid-row:1/span 2;grid-column:2;align-self:stretch}
+.sdet{grid-row:2;grid-column:1;display:block;padding:0 12px 10px;border:0;background:none;text-align:left;font-size:12.5px;line-height:1.4;color:var(--ink3)}
+.sdet>span{white-space:nowrap}
+.strip .tok.blank{background:none;box-shadow:inset 0 0 0 1.5px rgba(240,242,232,.28)}
+.morelive{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:0 14px;border-radius:14px;border:1px dashed rgba(167,201,122,.35);color:var(--ink2);font-size:14.5px;font-weight:600;text-decoration:none}
+.morelive span{color:var(--gold)}
+.gmeta>span,.row .meta>span{white-space:nowrap}
+.fcap{flex-basis:100%;font-size:12.5px;color:var(--ink3);margin-bottom:-4px}
+.dots i:last-child{outline:2px solid rgba(240,242,232,.45);outline-offset:2px}
+.xtras>.row:first-child{border-top:1px solid var(--line)}
+.showall{display:block;width:100%;min-height:46px;border:0;border-top:1px solid var(--line);background:none;color:var(--gold);font-weight:700;font-size:15px}
 .empty{text-align:center;padding:34px 20px}
 .empty h2{font-size:26px;margin-bottom:6px}
 .empty p{color:var(--ink2);margin:0 auto;max-width:34ch}
@@ -235,7 +248,11 @@ nav.tabs button{background:var(--gold);color:var(--gold-ink)}
 .seg input:disabled+label{opacity:.42;cursor:default}
 .seg label .tok{--s:22px}
 .seg.picks label{justify-content:flex-start;text-align:left;padding:6px 10px}
-.seg.hire{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg.hire{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.hcol{display:grid;gap:6px;align-content:start}
+.seg.hire label{min-height:52px}
+.hcol.full input:not(:checked)+label{display:none}
+.hfold{font-size:12.5px;color:var(--ink3);padding:0 4px}
 .seg.hire label{flex-wrap:nowrap;font-size:14.5px;line-height:1.2}
 .seg.hire .hh{font-size:12.5px;font-weight:700;color:var(--ink3);padding:0 4px}
 .seg.hire label .tok.dm{opacity:.72}
@@ -527,9 +544,15 @@ function goalRow(x) {
 // Goals on Home: the year being looked at, or this year when looking at all time.
 function goalsCard() {
   const now = new Date().getFullYear(), year = typeof state.year === 'number' ? state.year : now, st = goalStatus(year);
-  if (!st.length) return year === now ? `<button type="button" class="card recapcard" data-act="goals" data-y="${year}"><span class="rc-ic">${svg(goalIcon, 2)}</span><span><b>Set your ${year} goals</b><span>Wins, factions to try, a winning streak and more</span></span></button>` : '';
+  if (!st.length) return year === now && new Date().getMonth() !== 11 ? `<button type="button" class="card recapcard" data-act="goals" data-y="${year}"><span class="rc-ic">${svg(goalIcon, 2)}</span><span><b>Set your ${year} goals</b><span>Wins, factions to try, a winning streak and more</span></span></button>` : '';
   const done = st.filter(x => x.done).length;
   return `<section class="sec"><div class="gh2"><h2>${year} goals</h2><button type="button" class="linkbtn" data-act="goals" data-y="${year}">Edit</button></div><p class="hint">${done === st.length ? 'All reached.' : `${done} of ${st.length} reached.`}</p><div class="card rows">${st.map(goalRow).join('')}</div></section>`;
+}
+// In December, next year's goals can be set ahead.
+function nextGoalsCard() {
+  const now = new Date(); if (now.getMonth() !== 11) return '';
+  const y = now.getFullYear() + 1, n = Object.keys(targetsFor(y)).length;
+  return `<button type="button" class="card recapcard" data-act="goals" data-y="${y}"><span class="rc-ic">${svg(goalIcon, 2)}</span><span><b>${n ? `Your ${y} goals are set` : `Set your ${y} goals`}</b><span>${n ? `${plural(n, 'goal')}, ready for the new year. Tap to change them.` : 'Wins, factions to try, a winning streak and more, ready for the new year'}</span></span></button>`;
 }
 let goalYear = null;
 function openGoals(year) {
@@ -600,56 +623,76 @@ function pickAt(e) {
 }
 
 /* ---------- Pieces ---------- */
+// The last few results, oldest first, with the latest ringed.
+const formRow = s => `<div class="formrow">${s.form.length > 1 ? `<span class="fcap">Last ${s.form.length}, oldest to latest</span>` : ''}${dots(s.form)}<span>${esc(streakText(s))}</span></div>`;
 const dots = list => `<span class="dots" role="img" aria-label="Last ${list.length}: ${list.map(g => ord(g.place)).join(', ')}">${list.map(g => `<i class="${g.place === 1 ? 'w' : g.place === 2 ? 'p2' : ''}">${g.place}</i>`).join('')}</span>`;
 const streakText = s => (!s.n ? '' : s.cur.win ? (s.cur.n > 1 ? `On a ${s.cur.n}-game winning streak` : 'Won your last game') : `${plural(s.cur.n, 'game')} since your last win`);
+// A game's details, joined by commas; each one stays on one line.
+const metaHTML = parts => parts.filter(Boolean).map(x => `<span>${esc(x)}</span>`).join(', ');
+const shortLabel = g => (g.faction === 'Vagabond' && g.vb ? `Vagabond (${g.vb})` : fac(g.faction).short);
 // One game in a list. opts.extras adds its landmarks and hirelings; opts.noFaction leaves the faction out (on its own page).
+// The badge already says where you came and how many played, or that you won; a points win is the usual win, so only dominance and coalition are named.
 function gameItem(g, opts = {}) {
-  const took = g.started ? daysBetween(g.started, g.date) : null;
-  const how = g.place === 1 ? `${WINS.find(w => w[0] === g.win)[1]} win` : '';
-  const meta = [opts.noFaction ? '' : how, g.map, deckShort(g.deck), `${g.players} players`, took ? plural(took + 1, 'day') : ''].filter(Boolean).join(', ');
-  const title = opts.noFaction ? `${g.place === 1 ? how : `${ord(g.place)} of ${g.players}`}${g.vb ? `, as ${g.vb}` : ''}` : '';
-  return `<button type="button" class="gitem${g.place === 1 ? ' won' : ''}" data-act="edit" data-id="${esc(g.id)}" aria-label="${esc(`${ord(g.place)} of ${g.players} as ${facLabel(g)}, ${fmtDate(g.date)}. Edit`)}">
-    <span class="place">${g.place}<small>${g.place === 1 ? 'Won' : `of ${g.players}`}</small></span>
-    <span class="gmain">${opts.noFaction ? `<span class="gfac">${esc(title)}</span>` : `<span class="gfac">${ftok(g.faction, 's')}${esc(facLabel(g))}</span>`}<span class="gmeta">${esc(meta)}</span>${opts.extras ? extras(g) : ''}${g.notes ? `<span class="gmeta">${esc(g.notes)}</span>` : ''}</span>
+  const took = g.started ? daysBetween(g.started, g.date) : null, won = g.place === 1;
+  const how = won ? `${(WINS.find(w => w[0] === g.win) || WINS[0])[1]} win` : '';
+  const meta = [won && g.win !== 'points' ? how : '', opts.noFaction ? '' : g.map, opts.noFaction ? '' : deckShort(g.deck), won ? `${g.players} players` : '', opts.noFaction && g.vb ? `As ${g.vb}` : '', took ? plural(took + 1, 'day') : ''];
+  const title = opts.noFaction ? [g.map, deckShort(g.deck)].filter(Boolean).join(', ') || (won ? how : `${ord(g.place)} of ${g.players}`) : '';
+  return `<button type="button" class="gitem${won ? ' won' : ''}" data-act="edit" data-id="${esc(g.id)}" aria-label="${esc(`${ord(g.place)} of ${g.players} as ${facLabel(g)}, ${fmtDate(g.date)}. Edit`)}">
+    <span class="place">${g.place}<small>${won ? 'Won' : `of ${g.players}`}</small></span>
+    <span class="gmain">${opts.noFaction ? `<span class="gfac">${esc(title)}</span>` : `<span class="gfac">${ftok(g.faction, 's')}${esc(shortLabel(g))}</span>`}<span class="gmeta">${metaHTML(meta)}</span>${opts.extras ? extras(g) : ''}${g.notes ? `<span class="gmeta">${esc(g.notes)}</span>` : ''}</span>
     <span class="gright">${g.score != null ? `<b>${g.score}</b>` : ''}${esc(fmtDate(g.date))}</span></button>`;
 }
 // A row of results: games and average finish, a win-rate bar, and the win rate with the wins under it.
 // Fewer than 3 games is faded: a win rate from one or two games says little.
 const statRow = (tok, name, x, extra = '', href = '') => {
   const cls = `row${x.n < 3 ? ' few' : ''}`;
-  const inner = `${tok}<div><div class="nm">${esc(name)}</div><div class="meta">${plural(x.n, 'game')}, average finish ${one(x.avg)}</div>${extra ? `<div class="meta">${esc(extra)}</div>` : ''}<div class="bar"><i style="width:${pct(x.w, x.n)}%"></i></div></div><div class="num">${pct(x.w, x.n)}%<small>${plural(x.w, 'win')}</small></div>`;
+  const inner = `${tok}<div><div class="nm">${esc(name)}</div><div class="meta">${plural(x.n, 'game')}, average finish ${one(x.avg)}</div>${extra.length ? `<div class="meta">${Array.isArray(extra) ? metaHTML(extra) : esc(extra)}</div>` : ''}<div class="bar"><i style="width:${pct(x.w, x.n)}%"></i></div></div><div class="num">${pct(x.w, x.n)}%<small>${plural(x.w, 'win')}</small></div>`;
   return href ? `<a class="${cls}" href="${href}">${inner}</a>` : `<div class="${cls}">${inner}</div>`;
 };
 // How you win: a row for each way, as "Won on points  13".
 const winRows = wins => wins.map(([l, c]) => `<div class="kv"><span>${l === 'Points' ? 'Won on points' : l === 'Dominance' ? 'Won by dominance' : 'Won in a coalition'}</span><span class="val">${plural(c, 'game')}</span></div>`).join('');
 // A card of rows, with a note when some are faded.
 const rowsCard = (items, row) => `<div class="card rows">${items.map(row).join('')}</div>`;
+// The same, showing the first few and a button for the rest.
+const someRows = (items, row, show = 6) => (items.length <= show + 1 ? rowsCard(items, row)
+  : `<div class="card rows">${items.slice(0, show).map(row).join('')}<div class="xtras" hidden>${items.slice(show).map(row).join('')}</div><button type="button" class="showall" data-act="showall">Show all ${items.length}</button></div>`);
 // Said once a page, near the top, when the page has faded rows.
 const fadedNote = '<p class="hint fadednote">Faded rows are from fewer than 3 games, so take them lightly.</p>';
 const extras = g => (g.landmarks.length || g.hirelings.length ? `<span class="xchips">${g.landmarks.map(l => `<span>${ltok(l, 's')}${esc(l)}</span>`).join('')}${g.hirelings.map(h => `<span>${htok(h, 's')}${esc(h)}</span>`).join('')}</span>` : '');
 // A game still being played: tap it to edit, or add the result once it's over.
 const dayOf = g => Math.max(1, daysBetween(g.date, todayISO()) + 1);
 const liveAct = g => (g.setup ? ['start', 'Pick faction'] : ['finish', 'Add result']);
-function liveItem(g) {
-  const meta = [gameLabel(g), g.map, deckShort(g.deck), `${g.players} players`, g.setup && g.landmarks.length ? plural(g.landmarks.length, 'landmark') : '', g.setup && g.hirelings.length ? plural(g.hirelings.length, 'hireling') : ''].filter(Boolean).join(', ');
-  const [act, label] = liveAct(g);
-  const name = g.setup ? (g.faction ? facLabel(g) : 'Faction not picked yet') : facLabel(g);
-  return `<div class="litem"><button type="button" class="lmain" data-act="edit" data-id="${esc(g.id)}" aria-label="${esc(`${g.setup ? 'Game being set up' : facLabel(g)}, ${g.setup ? 'setup began' : 'started'} ${fmtDate(g.date)}. Edit`)}"><span class="pill${g.setup ? ' su' : ''}">${g.setup ? `Setup day ${dayOf(g)}` : `Day ${dayOf(g)}`}</span>
-    <span class="gmain"><span class="gfac">${g.faction ? ftok(g.faction, 's') : ''}${esc(name)}</span><span class="gmeta">${esc(meta)}</span></span></button>
-    <button type="button" class="lres" data-act="${act}" data-id="${esc(g.id)}">${label}</button></div>`;
-}
-// On Home, games in progress are one line each, above your record.
+// Games in progress are one strip each: the day it's on, the faction, and the game's name and details.
 // The first line is the game's Notes, if it has any (a name for it, say), or the faction; under it, the faction, map and deck.
+// opts.full (on Games) adds the players, landmarks and hirelings; opts.noFaction (on a faction's page) names the game by its map instead.
 const gameLabel = g => (g.notes || '').split(/\n/)[0].slice(0, 40);
-function liveStrip(g) {
-  const [act, label] = liveAct(g), who = g.faction ? fac(g.faction).short : 'Setting up';
-  const title = gameLabel(g) || who, sub = [gameLabel(g) ? who : '', g.map, deckShort(g.deck)].filter(Boolean).join(', ');
-  return `<div class="strip"><button type="button" class="lmain" data-act="edit" data-id="${esc(g.id)}" aria-label="${esc(`${title}, ${sub}. Edit`)}"><span class="pill${g.setup ? ' su' : ''}">${g.setup ? `Setup day ${dayOf(g)}` : `Day ${dayOf(g)}`}</span>${g.faction ? ftok(g.faction, 's') : ''}<span class="stext"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button><button type="button" class="lres" data-act="${act}" data-id="${esc(g.id)}">${label}</button></div>`;
+function liveStrip(g, opts = {}) {
+  const [act, label] = liveAct(g), who = g.faction ? shortLabel(g) : 'Setting up', name = gameLabel(g);
+  const title = name || (opts.noFaction ? g.map || 'Game in progress' : who);
+  const sub = [name && !opts.noFaction ? who : '', name || !opts.noFaction ? g.map : '', deckShort(g.deck),
+    ...(opts.full ? [`${g.players} players`, g.landmarks.length ? plural(g.landmarks.length, 'landmark') : '', g.hirelings.length ? plural(g.hirelings.length, 'hireling') : ''] : [])].filter(Boolean);
+  const tok = g.faction ? ftok(g.faction, 's') : '<span class="tok s blank" aria-hidden="true"></span>';
+  const aria = esc(`${title}${sub.length ? `, ${sub.join(', ')}` : ''}. ${g.setup ? 'Setup began' : 'Started'} ${fmtDate(g.date)}. Edit`);
+  // The day is gold while the game is being set up; "Setting up" and Pick faction say so in words.
+  // On Games the details get a line of their own under the name, beside a tall button.
+  return `<div class="strip"><button type="button" class="lmain" data-act="edit" data-id="${esc(g.id)}" aria-label="${aria}"><span class="pill${g.setup ? ' su' : ''}">Day ${dayOf(g)}</span>${tok}<span class="stext"><b>${esc(title)}</b>${sub.length && !opts.full ? `<small>${metaHTML(sub)}</small>` : ''}</span></button><button type="button" class="lres" data-act="${act}" data-id="${esc(g.id)}">${label}</button>${opts.full && sub.length ? `<button type="button" class="sdet" data-act="edit" data-id="${esc(g.id)}" tabindex="-1" aria-hidden="true">${metaHTML(sub)}</button>` : ''}</div>`;
 }
-const liveSection = () => { const l = liveGames(); return l.length ? `<section class="sec" style="margin:0 0 24px"><h2>In progress</h2><p class="hint">Games being set up or played. They join your stats once they have a result.</p><div class="glist">${l.map(liveItem).join('')}</div></section>` : ''; };
-const liveStrips = () => { const l = liveGames(); return l.length ? `<div class="strips" role="group" aria-label="In progress">${l.map(liveStrip).join('')}</div>` : ''; };
+const liveSection = () => { const l = liveGames(); return l.length ? `<section class="sec" style="margin:0 0 24px"><h2>In progress</h2><p class="hint">Games being set up or played. They join your stats once they have a result.</p><div class="strips full" style="margin-top:10px">${l.map(g => liveStrip(g, { full: true })).join('')}</div></section>` : ''; };
+// On Home: all of them up to 4; past that, the 3 that have been going longest and a link to the rest on Games.
+const liveStrips = () => {
+  const l = liveGames(); if (!l.length) return '';
+  const show = l.length <= 4 ? l : l.slice(0, 3);
+  return `<div class="strips" role="group" aria-label="In progress">${show.map(g => liveStrip(g)).join('')}${l.length > show.length ? `<a class="morelive" href="#games">${plural(l.length - show.length, 'more game')} going<span>See all</span></a>` : ''}</div>`;
+};
 const recapIcon = '<path d="M4 6.5h16M4 6.5v12.5h16V6.5M8 3v4M16 3v4"/><path d="M8.5 15.5l2-2.5 2 1.5 3-4"/>';
 // The year a recap is for: the year being looked at, or the latest year with games when looking at all time.
+// The recap Home offers: the year being looked at; in January, last year's.
+function homeRecapYear() {
+  const now = new Date(), y = now.getFullYear();
+  if (typeof state.year === 'number' && state.year !== y) return recapYear();
+  if (now.getMonth() === 0 && finished().filter(g => yearOf(g) === y - 1).length >= 3) return y - 1;
+  return typeof state.year === 'number' ? recapYear() : null;
+}
 const recapYear = () => { const ys = [...new Set(finished().map(yearOf))].sort((a, b) => b - a); const y = state.year === 'all' ? ys[0] : state.year; return y && finished().filter(g => yearOf(g) === y).length >= 3 ? y : null; };
 function emptyState() {
   if (state.error) return `<div class="card empty"><h2>Can't save games here</h2><p>This browser isn't letting the app keep anything. Turn off private browsing, or add the app to your home screen and open it from there.</p></div>`;
@@ -662,21 +705,21 @@ function emptyState() {
 /* ---------- Views ---------- */
 function renderHome() {
   const list = inView(), live = liveStrips();
-  if (!list.length) return live + emptyState() + (state.ready && !state.error ? goalsCard() : '');
+  if (!list.length) return live + emptyState() + (state.ready && !state.error ? goalsCard() + nextGoalsCard() : '');
   const s = summary(list);
   const facs = group(list, g => g.faction), maps = group(list, g => g.map);
   const best = facs.filter(f => f.n >= 3).sort((a, b) => b.w / b.n - a.w / a.n || a.avg - b.avg)[0] || facs[0];
   const fav = facs[0], bestMap = maps.filter(m => m.n >= 2).sort((a, b) => b.w / b.n - a.w / a.n || a.avg - b.avg)[0] || maps[0];
   const last = list[list.length - 1];
   const tile = (tok, label, name, [l1, l2], href) => (href ? `<a class="card tile" href="${href}">` : '<div class="card tile">') + `${tok}<div><small>${label}</small><b>${esc(name)}</b><em>${esc(l1)}</em><em>${esc(l2)}</em></div>` + (href ? '</a>' : '</div>');
-  const ry = typeof state.year === 'number' ? recapYear() : null, ongoing = ry === new Date().getFullYear();
+  const ry = homeRecapYear(), ongoing = ry === new Date().getFullYear();
   return live + `<div class="card hero">
       <div class="big"><b>${s.w}</b><span>${s.w === 1 ? 'win' : 'wins'} from ${plural(s.n, 'game')} in ${esc(periodName())}</span></div>
       <div class="kpis"><div><b>${s.rate}%</b><small>Win rate</small></div><div><b>${one(s.avg)}</b><small>Avg finish</small></div><div><b>${s.avgScore != null ? one(s.avgScore) : '–'}</b><small>Avg score</small></div></div>
-      <div class="formrow">${dots(s.form)}<span>${esc(streakText(s))}</span></div>
+      ${formRow(s)}
       <button type="button" class="logbtn" data-act="new">${svg('<path d="M12 5v14M5 12h14"/>', 2.4)}Log a game</button>
     </div>
-    ${goalsCard()}
+    ${goalsCard()}${nextGoalsCard()}
     <section class="sec"><h2>Last game</h2><div class="glist" style="margin-top:10px">${gameItem(last, { extras: true })}</div></section>
     <section class="sec"><h2>At a glance</h2><div class="tiles">
       ${best ? tile(ftok(best.k, 'l'), best.n >= 3 ? 'Best faction' : 'Most played', fac(best.k).short, [`${pct(best.w, best.n)}% won`, plural(best.n, 'game')], facHref(best.k)) : ''}
@@ -726,7 +769,9 @@ function renderStats() {
   const most = Math.max(1, ...places);
   const facs = group(list, g => g.faction), maps = group(list, g => g.map), decks = group(list, g => g.deck), sizes = group(list, g => g.players).sort((a, b) => a.k - b.k);
   const vbs = group(list.filter(g => g.faction === 'Vagabond'), g => g.vb);
-  const lms = groupMany(list, g => g.landmarks), hrs = groupMany(list, g => g.hirelings);
+  // Hirelings by card: both sides of a card together, with how often it was promoted.
+  const lms = groupMany(list, g => g.landmarks), hrs = groupMany(list, g => [...new Set(g.hirelings.map(h => (sideOf(h) ? sideOf(h).card.name : h)))]);
+  const sides = x => { const h = hireOf(x.k); if (!h) return ''; const p = x.gs.filter(g => g.hirelings.includes(h.name)).length, d = x.n - p; return [p ? `${p} promoted` : '', d ? `${d} demoted as ${h.demoted}` : '']; };
   const wins = WINS.map(([k, label]) => [label, list.filter(g => g.place === 1 && g.win === k).length]).filter(x => x[1]);
   // Through the year by month, or every year in all time.
   const buckets = state.year === 'all'
@@ -751,7 +796,7 @@ function renderStats() {
     ${maps.length ? `<section class="sec" id="s-maps"><h2>Maps</h2>${rowsCard(maps, x => statRow(mtok(x.k), x.k, x))}</section>` : ''}
     ${decks.length ? `<section class="sec" id="s-decks"><h2>Card decks</h2>${rowsCard(decks, x => statRow(dtok(x.k), x.k, x))}</section>` : ''}
     ${lms.length ? `<section class="sec" id="s-landmarks"><h2>Landmarks</h2><p class="hint">How you did in games with each landmark on the map.</p>${rowsCard(lms, x => statRow(ltok(x.k), x.k, x))}</section>` : ''}
-    ${hrs.length ? `<section class="sec" id="s-hirelings"><h2>Hirelings</h2><p class="hint">How you did in games with each hireling in play.</p>${rowsCard(hrs, x => { const sd = sideOf(x.k); return statRow(htok(x.k), x.k, x, sd ? (sd.demoted ? `Demoted side of ${sd.card.name}` : 'Promoted') : ''); })}</section>` : ''}
+    ${hrs.length ? `<section class="sec" id="s-hirelings"><h2>Hirelings</h2><p class="hint">How you did in games with each hireling in play, on either side.</p>${someRows(hrs, x => statRow(htok(x.k), x.k, x, sides(x)))}</section>` : ''}
     <section class="sec" id="s-sizes"><h2>Game size</h2>${rowsCard(sizes, x => statRow(`<span class="tok round" style="--c:#56605A">${x.k}</span>`, `${x.k}-player games`, x))}</section>
     <section class="sec" id="s-time"><h2>${state.year === 'all' ? 'Year by year' : 'Through the year'}</h2><p class="hint">Games each ${state.year === 'all' ? 'year' : 'month'}, with wins in gold.</p>
       <div class="card cols" role="img" aria-label="${buckets.map(b => `${b[1]}: ${b[2].length} games, ${b[2].filter(g => g.place === 1).length} wins`).join('; ')}">${buckets.map(b => { const n = b[2].length, w = b[2].filter(g => g.place === 1).length; return `<div><b>${n || ''}</b><span style="height:${n ? Math.max(4, (100 * n) / peak) : 2}%"><i style="height:${n ? (100 * w) / n : 0}%"></i></span><small>${b[0]}</small></div>`; }).join('')}</div></section>
@@ -778,7 +823,9 @@ function renderFaction() {
   const from = ['home', 'games', 'stats'].includes(state.from) ? state.from : 'stats';
   const top = `<a class="back" href="#${from === 'home' ? '' : from}">${svg('<path d="M15 5l-7 7 7 7"/>')}${{ home: 'Home', games: 'Games', stats: 'Stats' }[from]}</a>
     <header class="fhead">${ftok(name, 'xl')}<div><h2>${esc(f.name)}</h2><p class="hint">${list.length ? `${plural(list.length, 'game')} and ${plural(s0.w, 'win')} in ${esc(periodName())}, ${pct(list.length, all.length)}% of your games` : ''}</p></div></header>`;
-  if (!list.length) return top + `<div class="card empty"><h2>No games with ${esc(f.short)} in ${esc(periodName())}</h2><p>${state.year === 'all' ? 'Log a game with it and it shows here.' : 'Pick All time at the top to see every year.'}</p></div>`;
+  const going = liveGames().filter(g => g.faction === name);
+  const goingHTML = going.length ? `<section class="sec" style="margin-top:14px"><h2>In progress</h2><div class="strips" style="margin:10px 0 0">${going.map(g => liveStrip(g, { noFaction: true })).join('')}</div></section>` : '';
+  if (!list.length) return top + goingHTML + `<div class="card empty"${going.length ? ' style="margin-top:14px"' : ''}><h2>No games with ${esc(f.short)} in ${esc(periodName())}</h2><p>${state.year === 'all' ? 'Log a game with it and it shows here.' : 'Pick All time at the top to see every year.'}</p></div>`;
   const s = summary(list), o = summary(all);
   const maxPl = Math.max(...list.map(g => g.players));
   const places = Array.from({ length: maxPl }, (_, i) => list.filter(g => g.place === i + 1).length), most = Math.max(1, ...places);
@@ -791,9 +838,10 @@ function renderFaction() {
   const enough = list.length >= 5, faded = [vbs, ...(enough ? [maps, decks, sizes.length > 1 ? sizes : []] : [])].some(xs => xs.some(x => x.n < 3));
   return top + `<div class="card fhero" style="--c:${f.color}">
       <div class="kpis"><div><b>${s.rate}%</b><small>Win rate</small></div><div><b>${one(s.avg)}</b><small>Avg finish</small></div><div><b>${s.avgScore != null ? one(s.avgScore) : '–'}</b><small>Avg score</small></div></div>
-      <div class="formrow">${dots(s.form)}<span>${esc(streakText(s))}</span></div>
+      ${formRow(s)}
       ${list.length < all.length ? `<p class="cmp">That's ${vs} your ${o.rate}% overall.</p>` : ''}
     </div>
+    ${goingHTML}
     ${faded ? fadedNote : ''}
     <section class="sec"><h2>Where you finish</h2><p class="hint">${pct(places[0] + (places[1] || 0), s.n)}% in the top two.</p>
       <div class="card cols" role="img" aria-label="${places.map((c, i) => `${ord(i + 1)}: ${c}`).join(', ')}">${places.map((c, i) => `<div><b>${c}</b><span style="height:${Math.max(4, (100 * c) / most)}%"><i style="height:${i === 0 ? 100 : 0}%"></i></span><small>${ord(i + 1)}</small></div>`).join('')}</div></section>
@@ -822,13 +870,16 @@ function recapSlides(year) {
   const known = facs.filter(x => FACTIONS.some(f => f.name === x.k)), notYet = FACTIONS.filter(f => !facs.some(x => x.k === f.name));
   const out = [], slide = (html, cls = '', c = '') => out.push(`<section class="slide ${cls}"${c ? ` style="--c:${c}"` : ''} aria-roledescription="slide">${html}</section>`);
   const rate = (a, b) => b.w / b.n - a.w / a.n || a.avg - b.avg;
+  const names = xs => (xs.length <= 2 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
   slide(`<p class="kick">${ongoing ? 'So far this year' : 'Looking back'}</p><h2>Your ${year} in Root</h2><div class="huge">${s.n}</div><p class="lead">${s.n === 1 ? 'game' : 'games'} finished, with ${plural(s.w, 'win')}</p><p class="small">Swipe, or tap the right side, to go on</p>`, 'cover');
   const top2 = list.filter(g => g.place <= 2).length;
   const cmp = ps ? (s.rate > ps.rate ? `Up from ${ps.rate}% in ${year - 1}.` : s.rate < ps.rate ? `Down from ${ps.rate}% in ${year - 1}.` : `The same as ${year - 1}.`) : '';
   slide(`<p class="kick">Your results</p><div class="huge">${s.rate}<small>%</small></div><p class="lead">of your games won. ${cmp}</p><div class="pair"><div><b>${one(s.avg)}</b><span>Average finish</span></div><div><b>${pct(top2, s.n)}%</b><span>In the top two</span></div></div>`);
-  const fav = facs[0], best = facs.filter(x => x.n >= 3 && x.w).sort(rate)[0];
-  slide(`<p class="kick">Your go-to faction</p>${ftok(fav.k, 'xxl')}<h3>${esc(fac(fav.k).name)}</h3><p class="lead">${plural(fav.n, 'game')}, ${plural(fav.w, 'win')}${best && best.k === fav.k ? ', and your best too' : ''}</p>${facs.length > 1 ? `<p class="small">Then ${facs.slice(1, 3).map(x => `${esc(fac(x.k).short)} (${x.n})`).join(' and ')}</p>` : ''}`, 'fac', fac(fav.k).color);
-  if (best && best.k !== fav.k) slide(`<p class="kick">Your best faction</p>${ftok(best.k, 'xxl')}<h3>${esc(fac(best.k).name)}</h3><p class="lead">${pct(best.w, best.n)}% won, from ${plural(best.n, 'game')}</p>`, 'fac', fac(best.k).color);
+  // A tie is said, not settled quietly: "level with" the others on the same count.
+  const fav = facs[0], favTies = facs.filter(x => x !== fav && x.n === fav.n), rest = facs.filter(x => x !== fav && x.n !== fav.n);
+  const ranked = facs.filter(x => x.n >= 3 && x.w).sort(rate), best = ranked[0], bestTies = best ? ranked.filter(x => x !== best && !rate(x, best)) : [];
+  slide(`<p class="kick">Your go-to faction</p>${ftok(fav.k, 'xxl')}<h3>${esc(fac(fav.k).name)}</h3><p class="lead">${plural(fav.n, 'game')}, ${plural(fav.w, 'win')}${best && best.k === fav.k && !bestTies.length ? ', and your best too' : ''}</p>${favTies.length ? `<p class="small">Level with ${esc(names(favTies.map(x => fac(x.k).short)))} on ${plural(fav.n, 'game')}</p>` : rest.length ? `<p class="small">Then ${rest.slice(0, 2).map(x => `${esc(fac(x.k).short)} (${x.n})`).join(' and ')}</p>` : ''}`, 'fac', fac(fav.k).color);
+  if (best && (best.k !== fav.k || bestTies.length)) slide(`<p class="kick">Your best faction</p>${ftok(best.k, 'xxl')}<h3>${esc(fac(best.k).name)}</h3><p class="lead">${pct(best.w, best.n)}% won, from ${plural(best.n, 'game')}</p>${bestTies.length ? `<p class="small">Level with ${esc(names(bestTies.map(x => fac(x.k).short)))}</p>` : ''}`, 'fac', fac(best.k).color);
   if (s.w) {
     const winners = facs.filter(x => x.w).sort((a, b) => b.w - a.w);
     const types = WINS.map(([k, l]) => [l, list.filter(g => g.place === 1 && g.win === k).length]).filter(x => x[1]);
@@ -836,13 +887,17 @@ function recapSlides(year) {
   }
   slide(`<p class="kick">Factions played</p><div class="huge">${known.length}<small>of 13</small></div><div class="toks">${known.map(x => ftok(x.k, 'm')).join('')}</div>${notYet.length ? `<p class="small">Still to try: ${notYet.map(f => esc(f.short)).join(', ')}</p>` : '<p class="lead">Every faction played.</p>'}`);
   if (maps.length) {
-    const fm = maps[0], bm = maps.filter(m => m.n >= 2 && m.w).sort(rate)[0];
-    slide(`<p class="kick">Your most played map</p>${mtok(fm.k, 'xxl')}<h3>${esc(fm.k)}</h3><p class="lead">${plural(fm.n, 'game')}, ${plural(fm.w, 'win')}</p>${bm && bm.k !== fm.k ? `<p class="small">Your best was ${esc(bm.k)}, ${pct(bm.w, bm.n)}% won.</p>` : ''}${decks.length ? `<p class="small">${decks.map(d => `${esc(d.k)} ${d.n}`).join(', ')}</p>` : ''}`);
+    const fm = maps[0], mapTies = maps.filter(m => m !== fm && m.n === fm.n), bm = maps.filter(m => m.n >= 2 && m.w).sort(rate)[0];
+    slide(`<p class="kick">Your most played map</p>${mtok(fm.k, 'xxl')}<h3>${esc(fm.k)}</h3><p class="lead">${plural(fm.n, 'game')}, ${plural(fm.w, 'win')}</p>${mapTies.length ? `<p class="small">Level with ${esc(names(mapTies.map(m => m.k)))} on ${plural(fm.n, 'game')}</p>` : ''}${bm && bm.k !== fm.k ? `<p class="small">Your best was ${esc(bm.k)}, ${pct(bm.w, bm.n)}% won.</p>` : ''}${decks.length ? `<p class="small">Decks: ${decks.map(d => `${esc(d.k)} ${d.n}`).join(', ')}</p>` : ''}`);
   }
-  const months = MON.map((m, i) => [m, list.filter(g => Number(g.date.slice(5, 7)) === i + 1)]), busy = months.slice().sort((a, b) => b[1].length - a[1].length)[0];
+  const months = MON.map((m, i) => [m, list.filter(g => Number(g.date.slice(5, 7)) === i + 1)]), most = Math.max(...months.map(m => m[1].length));
+  const busy = months.filter(m => m[1].length === most).map(m => MONTHS[MON.indexOf(m[0])]);
   const lens = list.filter(g => g.started).map(g => daysBetween(g.started, g.date) + 1);
-  const hl = [s.bestWin.n > 1 ? ['Longest winning streak', plural(s.bestWin.n, 'win')] : null, s.top ? ['Highest score', `${s.top.score}, ${esc(fac(s.top.faction).short)}`] : null,
-    busy[1].length > 1 ? ['Busiest month', `${MONTHS[MON.indexOf(busy[0])]}, ${plural(busy[1].length, 'game')}`] : null, lens.length ? ['Longest game', plural(Math.max(...lens), 'day')] : null].filter(Boolean);
+  const topScores = s.top ? list.filter(g => g.score === s.top.score).length : 0;
+  // A tie across more than three months isn't much of a highlight, so it's left out.
+  const busyText = busy.length === 1 ? `${busy[0]}, ${plural(most, 'game')}` : `${names(busy)}, ${most} each`;
+  const hl = [s.bestWin.n > 1 ? ['Longest winning streak', plural(s.bestWin.n, 'win')] : null, s.top ? ['Highest score', topScores > 1 ? `${s.top.score}, ${topScores} times` : `${s.top.score}, ${esc(fac(s.top.faction).short)}`] : null,
+    most > 1 && busy.length <= 3 ? [busy.length > 1 ? 'Busiest months' : 'Busiest month', busyText] : null, lens.length ? ['Longest game', plural(Math.max(...lens), 'day')] : null].filter(Boolean);
   if (hl.length) slide(`<p class="kick">Highlights</p><div class="hl">${hl.map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>`);
   const peak = Math.max(1, ...months.map(m => m[1].length));
   slide(`<p class="kick">Month by month</p><div class="cols" role="img" aria-label="${months.map(([m, gs]) => `${m}: ${gs.length} games, ${gs.filter(g => g.place === 1).length} wins`).join('; ')}">${months.map(([m, gs]) => { const n = gs.length, w = gs.filter(g => g.place === 1).length; return `<div><b>${n || ''}</b><span style="height:${n ? Math.max(4, (100 * n) / peak) : 2}%"><i style="height:${n ? (100 * w) / n : 0}%"></i></span><small>${m[0]}</small></div>`; }).join('')}</div><p class="small">Games each month, with wins in gold.</p>`);
@@ -909,9 +964,10 @@ segs('seg-map', 'map', MAPS.map(m => [m, `${mtok(m)}${m}`]));
 segs('seg-deck', 'deck', DECKS.map(d => [d, d]));
 const checks = (id, name, items) => { $(id).innerHTML = items.map(([v, label], i) => `<input type="checkbox" name="${name}" id="${name}-${i}" value="${esc(v)}"><label for="${name}-${i}">${label}</label>`).join(''); };
 checks('seg-landmarks', 'landmark', LANDMARKS.map(([n]) => [n, `${ltok(n)}${esc(n)}`]));
-// Hirelings: one row per card, promoted side on the left and demoted on the right; a card can be in play on one side only.
-$('seg-hirelings').innerHTML = '<span class="hh">Promoted</span><span class="hh">Demoted</span>' + HIRELINGS.map((h, i) => [[h.name, 'p'], [h.demoted, 'd']].map(([v, sd]) =>
-  `<input type="checkbox" name="hireling" id="hireling-${i}-${sd}" value="${esc(v)}" data-card="${i}" data-side="${sd}"><label for="hireling-${i}-${sd}">${htok(v)}${esc(v)}</label>`).join('')).join('');
+// Hirelings: promoted sides on the left and demoted on the right, a card to a row; a card can be in play on one side only.
+// Once a side has as many as the game allows, the rest of that side folds away; untick one to see them again.
+$('seg-hirelings').innerHTML = [['p', 'Promoted'], ['d', 'Demoted']].map(([sd, head]) => `<div class="hcol" id="hcol-${sd}"><span class="hh">${head}</span>${HIRELINGS.map((h, i) => { const v = sd === 'p' ? h.name : h.demoted;
+  return `<input type="checkbox" name="hireling" id="hireling-${i}-${sd}" value="${esc(v)}" data-card="${i}" data-side="${sd}"><label for="hireling-${i}-${sd}">${htok(v)}${esc(v)}</label>`; }).join('')}<span class="hfold" id="hfold-${sd}" hidden></span></div>`).join('');
 const ticked = name => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(r => r.value);
 const setTicks = (name, vals) => document.querySelectorAll(`input[name="${name}"]`).forEach(r => { r.checked = vals.includes(r.value); });
 segs('seg-faction', 'faction', FACTIONS.map(f => [f.name, `${ftok(f.name)}<span>${esc(f.short)}</span>`]));
@@ -938,6 +994,12 @@ function syncForm() {
     r.disabled = own || (!r.checked && !room);
   });
   const c = hireCount();
+  [['p', c.p, c.maxP], ['d', c.d, c.maxD]].forEach(([sd, n, max]) => {
+    const full = n >= max;
+    $(`hcol-${sd}`).classList.toggle('full', full);
+    $(`hfold-${sd}`).hidden = !full;
+    $(`hfold-${sd}`).textContent = !max ? `None with ${c.players} players` : 'Tap yours to change it';
+  });
   $('hire-n').textContent = `${c.p} of ${c.maxP} promoted, ${c.d} of ${c.maxD} demoted with ${c.players} players`;
   $('hire-n').classList.toggle('over', c.p > c.maxP || c.d > c.maxD);
   // What's picked, on the folded section's line.
@@ -1133,6 +1195,7 @@ document.addEventListener('click', async e => {
   else if (act === 'start') { const g = state.games.find(x => x.id === el.dataset.id); if (g) openForm(g, 'start'); }
   else if (act === 'facgames') { state.filter = { faction: el.dataset.f, map: '', result: '' }; location.hash = 'games'; }
   else if (act === 'recap') openRecap(Number(el.dataset.y));
+  else if (act === 'showall') { const x = el.parentElement.querySelector('.xtras'); if (x) x.hidden = false; el.remove(); }
   else if (act === 'goals') openGoals(Number(el.dataset.y));
   else if (act === 'goals-close') closeGoals();
   else if (act === 'recap-close') closeRecap();
