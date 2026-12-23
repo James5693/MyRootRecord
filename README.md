@@ -1,8 +1,15 @@
 # My Root record
 
-A home-screen app for logging your own Root games: where you finished, your faction (and Vagabond character), the map, the card deck and your score. Nothing about the other players is recorded.
+A home-screen app for logging your own Root games: where you finished, your faction (and Vagabond character), the map, the card deck (Standard, Exiles and Partisans, or Squires and Disciples), the landmarks and hirelings in the game, and your score. Nothing about the other players is recorded.
 
-It shows your wins, win rate, average finish, points a game (40 for 1st down to 10 for last, as in Crown of the Woods), your last 10 finishes and your streak. Stats breaks your results down by faction, Vagabond character, map, deck and player count, with the factions you haven't won with or played yet, a month-by-month chart and your records.
+It shows your wins, win rate, average finish, average score, your last 10 finishes and your streak. Average score and average finish are plain averages of the scores and places you log. Stats breaks your results down by faction, Vagabond character, map, deck, landmark, hireling and player count, with the factions you haven't won with or played yet, a month-by-month chart and your records.
+
+- **Games in progress:** for games that run over a few days, log a game when it starts by switching **The game** to **Still playing**. It waits under **In progress** on Home and Games, with the day it's on. When it ends, tap **Add result**: the start date is kept and the finish date is today. Games in progress are left out of your stats until they have a result.
+- **Faction pages:** tap a faction on Stats (or a faction tile on Home) for how you do with it: win rate, average finish and score, your form with it, where you finish, how you win, and its maps, decks, player counts, records and latest games.
+- **Year recap:** once a year has 3 or more games, **Your year so far** on Home (or the recap button on Stats) opens a few swipeable cards about it: games and wins, results against the year before, your go-to and best factions, wins, factions tried, maps, highlights and a month-by-month chart. Swipe, tap the sides, or use the arrows.
+- **Score over time:** on Stats and each faction page, a chart of your scores game by game (gold dots for wins) with your running average. Tap a dot, or use the arrow keys, to see that game.
+- **Goals:** on Home, **Set your goals** for the year: wins, games played, factions played, factions won with, Vagabond characters won with, maps won on, and a winning streak. Pick the ones you want and a number for each. Progress shows on Home (with the factions, characters and maps still to go), saving a game that reaches one says so, and the year recap has a goals card. Tap **Edit** to change them; untick them all to clear them. Goals are kept on the phone with your games but aren't in the CSV backup, so set them again on a new phone.
+- **Landmarks and hirelings:** tick the landmarks on the map (the Tower, Ferry, Black Market, Lost City, Legendary Forge and Elder Treetop) and the three hirelings, by the side that was in play: each card has its promoted side on the left and its demoted side on the right, like Forest Patrol or Feline Physicians. How many can be promoted follows the player count, as in the rules: 3 with 2 players, 2 with 3, 1 with 4, and none with 5 or more; the rest are demoted. Your own faction's hireling can't be picked, since it can't be in your game. Stats shows each side on its own row.
 
 ## Set it up on GitHub Pages
 
@@ -26,13 +33,15 @@ That also means:
 
 - **Back up now and then.** On the Stats tab, **Save a backup** makes a CSV file. On a phone it opens the share sheet, so choose **Save to Files** (or iCloud Drive, or Google Drive). The app reminds you on Home after 10 games with no backup, or a month after the last one.
 - **Deleting the app from your home screen deletes its games.** On iPhone, the home-screen app also keeps its games separately from Safari, so log games in the one you use.
-- **Moving to a new phone:** save a backup on the old one, then use **Import CSV** on the new one.
+- **Moving to a new phone:** save a backup on the old one, then use **Import CSV** on the new one (it's on the Stats tab, even before you've logged anything).
 
 ## Bring in games from the Claude version
 
 If you logged games in the My Root record page in Claude, open it there, go to **Stats > Backup > Download CSV**, then use **Import CSV** here. Games you already have are skipped, so importing the same file twice doesn't double up.
 
-The CSV has these columns: Date, Place, Players, Win type, Faction, Vagabond, Map, Deck, Score, Notes. You can also write your own in a spreadsheet: Date (like 2027-01-05), Place and Faction are needed, and Players defaults to 4.
+The CSV has these columns: Date, Place, Players, Win type, Faction, Vagabond, Map, Deck, Score, Notes, Landmarks, Hirelings, Started, Status. Date is the day a game finished, or the day it started for one still in progress (Status "In progress", with no place). Landmarks and Hirelings are lists split by semicolons, and a hireling can be named by either side of its card. Backups from the earlier version, without the last four columns, still import.
+
+You can also write your own in a spreadsheet: Date (like 2027-01-05), Place and Faction are needed, and Players defaults to 4.
 
 ## Updating the app
 
