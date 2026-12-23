@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Root record</title>
+<meta name="description" content="My own Root games: where I finished, my factions, maps and decks.">
+<meta name="theme-color" content="#1A2F23">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="My Root">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Alegreya";font-style:normal;font-weight:400 900;font-display:swap;src:url("fonts/alegreya.woff2") format("woff2")}
+:root{color-scheme:dark;--bg1:#27482F;--bg2:#182C21;--bg3:#0F1B14;--ink:#F0F2E8;--ink2:rgba(240,242,232,.78);--ink3:rgba(240,242,232,.64);--glass:rgba(240,242,232,.07);--glass2:rgba(240,242,232,.13);--line:rgba(240,242,232,.12);--gold:#F2B84B;--gold-ink:#2C1E04;--moss:#A7C97A;--serif:"Alegreya",Georgia,"Iowan Old Style",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg3)}
+body{margin:0;min-height:100dvh;font:16px/1.45 var(--sans);color:var(--ink);background:radial-gradient(120% 70% at 50% 0%,var(--bg1),var(--bg2) 55%,var(--bg3)) fixed;overflow-x:clip;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 120px max(16px,env(safe-area-inset-left,0px))}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:22px}
+.hint{color:var(--ink3);font-size:14px;margin:4px 2px 10px}
+.tok{--s:32px;--c:#7A8077;width:var(--s);height:var(--s);flex:none;border-radius:calc(var(--s)*.3);display:inline-grid;place-items:center;background:var(--c);color:#fff;font:650 calc(var(--s)*.4)/1 var(--serif);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.tok.round{border-radius:50%}.tok.dk{color:#1C1A12}.tok svg{width:58%;height:58%}.tok.s{--s:24px}.tok.l{--s:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 2px 16px}
+header.top h1{font-size:clamp(32px,8vw,42px);letter-spacing:-.01em}
+header.top p{margin:4px 0 0;color:var(--ink2);font-size:15px}
+.yearsel{appearance:none;background:var(--glass2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23F0F2E8' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;border:1px solid var(--line);border-radius:999px;padding:10px 38px 10px 16px;font-size:16px;font-weight:600;min-height:44px}
+.yearsel option{background:var(--bg2)}
+.note{margin:0 0 14px;padding:12px 14px;border-radius:16px;background:rgba(242,184,75,.12);border:1px solid rgba(242,184,75,.3);font-size:14.5px}
+.note button{margin-left:6px;border:0;background:none;color:var(--gold);font-weight:700;padding:6px 2px;min-height:36px}
+</style>
+<div class="wrap">
+<header class="top">
+  <div><h1>My Root record</h1><p id="sub">Your own games, results and factions</p></div>
+  <select class="yearsel" id="year" aria-label="Year"></select>
+</header>
+<div id="note"></div>
+
+<style>
+.hero{padding:20px 20px 18px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-50px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(242,184,75,.22),transparent 70%);pointer-events:none}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big b{font:700 clamp(64px,19vw,92px)/.9 var(--serif);color:var(--gold)}
+.big span{font-size:18px;color:var(--ink2)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.kpis div{background:var(--glass);border-radius:14px;padding:10px 12px}
+.kpis b{display:block;font:600 24px/1.1 var(--serif)}
+.kpis small{color:var(--ink3);font-size:12.5px}
+.formrow{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap;font-size:14px;color:var(--ink2)}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 var(--sans);font-style:normal;background:var(--glass2);color:var(--ink2)}
+.dots i.w{background:var(--gold);color:var(--gold-ink)}
+.dots i.p2{background:rgba(167,201,122,.28);color:var(--ink)}
+.logbtn{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;margin:14px 0 0;min-height:54px;border:0;border-radius:18px;background:var(--gold);color:var(--gold-ink);font-weight:700;font-size:17px}
+.logbtn svg{width:20px;height:20px}
+.sec{margin-top:26px}
+.sec>h2{font-size:24px;margin:0 2px 2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.tile{padding:14px;display:flex;gap:12px;align-items:center}
+.tile small{display:block;color:var(--ink3);font-size:12.5px}
+.tile b{display:block;font:600 18px/1.15 var(--serif)}
+.tile em{font-style:normal;color:var(--ink2);font-size:13px}
+.empty{text-align:center;padding:34px 20px}
+.empty h2{font-size:26px;margin-bottom:6px}
+.empty p{color:var(--ink2);margin:0 auto;max-width:34ch}
+</style>
+<section id="v-home" aria-label="Home"></section>
+
+<style>
+.filters{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px}
+.filters select{appearance:none;background:var(--glass2);border:1px solid var(--line);border-radius:999px;padding:9px 14px;font-size:15px;min-height:44px;flex:none}
+.filters select option{background:var(--bg2)}
+.glist{display:grid;gap:8px}
+.gitem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;background:var(--glass);border:1px solid var(--line);border-radius:18px}
+.place{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:700 18px/1 var(--serif);background:var(--glass2)}
+.place small{display:block;font:600 10.5px/1 var(--sans);color:var(--ink3);margin-top:2px}
+.gitem.won .place{background:var(--gold);color:var(--gold-ink)}
+.gitem.won .place small{color:var(--gold-ink)}
+.gmain{display:grid;gap:3px}
+.gfac{display:flex;align-items:center;gap:8px;font-weight:600}
+.gmeta{color:var(--ink3);font-size:13.5px}
+.gright{text-align:right;font-size:13.5px;color:var(--ink2)}
+.gright b{display:block;font:600 20px/1.1 var(--serif);color:var(--ink)}
+</style>
+<section id="v-games" aria-label="Games" hidden></section>
+
+<style>
+.rows{padding:2px 14px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0}
+.row+.row{border-top:1px solid var(--line)}
+.row .nm{font-weight:600}
+.row .meta{color:var(--ink3);font-size:13px}
+.row .num{text-align:right;font:600 20px/1.1 var(--serif)}
+.row .num small{display:block;font:500 11.5px/1.2 var(--sans);color:var(--ink3)}
+.bar{height:6px;border-radius:3px;background:var(--glass2);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--gold)}
+.bar i.m{background:var(--moss)}
+.cols{display:flex;align-items:flex-end;gap:6px;height:130px;padding:14px 14px 0}
+.cols div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.cols span{width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:var(--glass2);display:flex;flex-direction:column-reverse;overflow:hidden}
+.cols span i{display:block;background:var(--gold)}
+.cols small{font-size:11.5px;color:var(--ink3);padding-bottom:10px}
+.cols b{font-size:12px;font-weight:600;color:var(--ink2)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:12px 0;align-items:baseline}
+.kv+.kv{border-top:1px solid var(--line)}
+.kv span{color:var(--ink2)}
+.kv .val{color:var(--ink);font-weight:600;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px}
+.chips span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:var(--glass2);font-size:13.5px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding:14px}
+.tools button,.tools label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--glass2);border:1px solid var(--line);font-weight:600;font-size:15px;cursor:pointer}
+.tools input{position:absolute;width:1px;height:1px;opacity:0}
+</style>
+<section id="v-stats" aria-label="Stats" hidden></section>
+</div>
+
+<style>
+nav.tabs{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:24px;background:rgba(24,44,33,.92);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:5}
+nav.tabs a,nav.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:68px;min-height:52px;padding:4px 10px;border-radius:18px;border:0;background:none;color:var(--ink2);text-decoration:none;font-size:12px;font-weight:600;white-space:nowrap}
+nav.tabs svg{width:22px;height:22px}
+nav.tabs a[aria-current="page"]{background:var(--glass2);color:var(--ink)}
+nav.tabs button{background:var(--gold);color:var(--gold-ink)}
+</style>
+<nav class="tabs" aria-label="Views">
+  <a href="#" data-view="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17l-1-9 4.5 3.5L12 5l3.5 6.5L20 8l-1 9z"/><path d="M5 20.5h14"/></svg>Home</a>
+  <button type="button" data-act="new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Log game</button>
+  <a href="#games" data-view="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8.5h8M8 12.5h8M8 16.5h5"/></svg>Games</a>
+  <a href="#stats" data-view="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</a>
+</nav>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(5,10,7,.6);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.scrim[hidden]{display:none}
+.sheet{width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;background:var(--bg2);border:1px solid var(--line);border-radius:26px 26px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom,0px))}
+@media (min-width:700px){.scrim{align-items:center}.sheet{border-radius:26px}}
+.sheet h2{font-size:26px;margin:2px 0 14px}
+.fld{margin:0 0 16px;border:0;padding:0}
+.fld>label,.fld legend{display:block;font-size:14px;font-weight:600;color:var(--ink2);margin:0 0 7px;padding:0}
+.fld input[type=date],.fld input[type=number],.fld input[type=text],.fld select{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--glass);font-size:16px}
+.fld select option{background:var(--bg2)}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:6px}
+.seg.wide{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:6px 8px;border-radius:13px;border:1px solid var(--line);background:var(--glass);font-weight:600;font-size:15px;text-align:center;cursor:pointer}
+.seg input:checked+label{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.seg input:focus-visible+label{outline:2px solid var(--gold);outline-offset:2px}
+.seg input:disabled+label{opacity:.35;cursor:default}
+.seg label .tok{--s:22px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.err{color:#F6BAA4;font-size:14px;margin:-6px 0 12px;min-height:0}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.acts button{flex:1 1 120px;min-height:50px;border-radius:16px;border:1px solid var(--line);background:var(--glass2);font-weight:700;font-size:16px}
+.acts .save{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.acts .del{flex:0 1 auto;padding:0 16px;color:#F6BAA4}
+.acts .del.armed{background:#8C2F22;color:#fff;border-color:#8C2F22}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);padding:12px 16px;border-radius:16px;background:#F0F2E8;color:#14231A;font-weight:600;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:20}
+.toast[hidden]{display:none}
+.toast button{border:0;background:none;color:#7A4D00;font-weight:800;min-height:36px;padding:0 4px}
+</style>
+<div class="scrim" id="scrim" hidden>
+  <form class="sheet" id="form" role="dialog" aria-modal="true" aria-labelledby="f-title" novalidate>
+    <h2 id="f-title">Log a game</h2>
+    <div class="two">
+      <div class="fld"><label for="f-date">Date</label><input type="date" id="f-date" required></div>
+      <div class="fld"><label for="f-score">Your score</label><input type="number" id="f-score" inputmode="numeric" min="0" max="99" placeholder="Optional"></div>
+    </div>
+    <fieldset class="fld"><legend>Players in the game</legend><div class="seg" id="seg-players"></div></fieldset>
+    <fieldset class="fld"><legend>Where you finished</legend><div class="seg" id="seg-place"></div></fieldset>
+    <fieldset class="fld" id="fld-win"><legend>How you won</legend><div class="seg wide" id="seg-win"></div></fieldset>
+    <div class="fld"><label for="f-faction">Your faction</label><select id="f-faction" required></select></div>
+    <div class="fld" id="fld-vb" hidden><label for="f-vb">Vagabond character</label><select id="f-vb"></select></div>
+    <fieldset class="fld"><legend>Map</legend><div class="seg wide" id="seg-map"></div></fieldset>
+    <fieldset class="fld"><legend>Card deck</legend><div class="seg wide" id="seg-deck"></div></fieldset>
+    <div class="fld"><label for="f-notes">Notes</label><input type="text" id="f-notes" maxlength="200" placeholder="Anything worth remembering"></div>
+    <p class="err" id="f-err" role="alert"></p>
+    <div class="acts">
+      <button type="button" class="del" id="f-del" hidden>Delete</button>
+      <button type="button" data-act="close">Cancel</button>
+      <button type="submit" class="save" id="f-save">Save game</button>
+    </div>
+  </form>
+</div>
+<div class="toast" id="toast" role="status" hidden><span id="toast-msg"></span><button type="button" id="toast-undo" hidden>Undo</button></div>
+
+<script>
+{
+const FACTIONS = [
+  ['Marquise de Cat', 'Marquise', 'MC', '#D9733B'], ['Eyrie Dynasties', 'Eyrie', 'ED', '#3F72B8'], ['Woodland Alliance', 'Alliance', 'WA', '#4C9A55'],
+  ['Vagabond', 'Vagabond', 'VB', '#878D96'], ['Riverfolk Company', 'Riverfolk', 'RC', '#2E9FA5'], ['Lizard Cult', 'Lizards', 'LC', '#C9A52E'],
+  ['Underground Duchy', 'Duchy', 'UD', '#B98E62'], ['Corvid Conspiracy', 'Corvids', 'CC', '#6C58A6'], ['Lord of the Hundreds', 'Hundreds', 'LH', '#BF4339'],
+  ['Keepers in Iron', 'Keepers', 'KI', '#6F7E8E'], ['Lilypad Diaspora', 'Lilypads', 'LD', '#6E9E3C'], ['Twilight Council', 'Council', 'TC', '#56498C'],
+  ['Knaves of the Deepwood', 'Knaves', 'KD', '#AE4E89'],
+].map(([name, short, mono, color]) => ({ name, short, mono, color }));
+const VAGABONDS = ['Thief', 'Tinker', 'Ranger', 'Vagrant', 'Arbiter', 'Scoundrel', 'Adventurer', 'Harrier', 'Ronin', 'Cheat', 'Gladiator', 'Jailor'];
+const MAPS = ['Autumn', 'Winter', 'Lake', 'Mountain', 'Marsh', 'Gorge'];
+const MAP_COLOURS = { Autumn: '#D9843B', Winter: '#B4CDE2', Lake: '#3E8FB0', Mountain: '#8C8F86', Marsh: '#6E9A5A', Gorge: '#A8694A' };
+const MAP_ICONS = {
+  Autumn: '<path d="M6 18c0-7 5-12 13-12 0 8-5 13-12 13"/><path d="M6 18l7-7"/>', Winter: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
+  Lake: '<path d="M3 9c3-2 6 2 9 0s6 2 9 0M3 15c3-2 6 2 9 0s6 2 9 0"/>', Mountain: '<path d="M2.5 19l6.5-11 4 6 3-4 5.5 9z"/>',
+  Marsh: '<path d="M6 20c0-5 1-9 3-12M12 20V6M18 20c0-5-1-9-3-12M4 20h16"/>', Gorge: '<path d="M3 6h5l4 12 4-12h5"/>',
+};
+const DECKS = ['Standard', 'Exiles and Partisans'];
+const WINS = [['points', 'Points'], ['dominance', 'Dominance'], ['coalition', 'Coalition']];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const CARDS = '<rect x="4" y="7" width="11" height="14" rx="2"/><path d="M9 3.5h8.5a2 2 0 0 1 2 2V17"/>';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const svg = (d, w = 2.2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
+const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
+const one = x => (Math.round(x * 10) / 10).toFixed(1);
+// League points as in the group app: 40 for 1st, 10 for last, the places between spread evenly.
+const leaguePts = (place, n) => (n > 1 ? 40 - ((place - 1) * 30) / (n - 1) : 40);
+const light = hex => { const v = parseInt(hex.slice(1), 16); return (0.299 * (v >> 16) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255)) / 255 > 0.62; };
+const fac = name => FACTIONS.find(f => f.name === name) || { name, short: name, mono: String(name).slice(0, 2).toUpperCase(), color: '#7A8077' };
+const ftok = (name, cls = '') => { const f = fac(name); return `<span class="tok ${cls}" style="--c:${f.color}" aria-hidden="true">${esc(f.mono)}</span>`; };
+const mtok = (map, cls = '') => { const c = MAP_COLOURS[map] || '#7A8077'; return `<span class="tok round ${cls}${light(c) ? ' dk' : ''}" style="--c:${c}" aria-hidden="true">${MAP_ICONS[map] ? svg(MAP_ICONS[map]) : esc(String(map).charAt(0))}</span>`; };
+const dtok = (deck, cls = '') => `<span class="tok ${cls}" style="--c:${/exile/i.test(deck) ? '#A0748F' : '#6F8FB0'}" aria-hidden="true">${svg(CARDS, 2)}</span>`;
+const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const yearOf = g => Number(g.date.slice(0, 4));
+const fmtDate = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${MON[m - 1]}${y !== new Date().getFullYear() ? ` ${y}` : ''}`; };
+const facLabel = g => (g.faction === 'Vagabond' && g.vb ? `Vagabond (${g.vb})` : g.faction);
+
+const state = { games: [], ready: false, slow: false, error: null, year: null, view: 'home', filter: { faction: '', map: '', result: '' }, editing: null };
+
+// Games are kept on this phone, in this app's own storage. A CSV backup (Stats) is the copy to keep somewhere safe.
+const KEY = 'my-root-record:games:v1', BACKUP_KEY = 'my-root-record:backup:v1';
+const readRaw = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return null; } };
+function loadGames() {
+  const raw = readRaw();
+  if (raw === null) { state.error = 'storage'; state.games = []; return; }
+  state.games = raw.map(d => d && typeof d === 'object' ? clean(String(d.id || newId()), d) : null).filter(Boolean);
+}
+// Saving replaces the whole list; a failure (storage full or blocked) leaves the saved list as it was.
+function writeAll(list) { localStorage.setItem(KEY, JSON.stringify(list)); loadGames(); render(); }
+const put = (id, data) => writeAll([...(readRaw() || []).filter(d => d && d.id !== id), { id, ...data }]);
+const drop = id => writeAll((readRaw() || []).filter(d => d && d.id !== id));
+const lastBackup = () => { try { return localStorage.getItem(BACKUP_KEY) || ''; } catch { return ''; } };
+
+// A saved game, checked: anything odd in the store is read safely rather than trusted.
+function clean(id, d) {
+  const int = (v, lo, hi) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= lo && n <= hi ? n : null; };
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : null;
+  const players = int(d.players, 2, 6) || 4;
+  const place = Math.min(int(d.place, 1, 6) || players, players);
+  if (!date) return null;
+  return {
+    id, date, players, place, win: place === 1 ? (WINS.some(w => w[0] === d.win) ? d.win : 'points') : '',
+    faction: typeof d.faction === 'string' && d.faction ? d.faction.slice(0, 60) : 'Unknown',
+    vb: VAGABONDS.includes(d.vb) ? d.vb : '', map: typeof d.map === 'string' ? d.map.slice(0, 30) : '', deck: typeof d.deck === 'string' ? d.deck.slice(0, 40) : '',
+    score: d.score === null || d.score === '' || d.score === undefined ? null : int(d.score, 0, 99), notes: typeof d.notes === 'string' ? d.notes.slice(0, 200) : '',
+    added: typeof d.added === 'string' ? d.added : '',
+  };
+}
+const byDate = (a, b) => a.date.localeCompare(b.date) || a.added.localeCompare(b.added);
+const inView = () => state.games.filter(g => state.year === 'all' || yearOf(g) === state.year).sort(byDate);
+const periodName = () => (state.year === 'all' ? 'all time' : String(state.year));
+
+/* ---------- Working out the numbers ---------- */
+function group(list, key) {
+  const m = new Map();
+  list.forEach(g => { const k = key(g); if (!k) return; if (!m.has(k)) m.set(k, []); m.get(k).push(g); });
+  return [...m].map(([k, gs]) => ({ k, n: gs.length, w: gs.filter(g => g.place === 1).length, avg: gs.reduce((a, g) => a + g.place, 0) / gs.length, gs }))
+    .sort((a, b) => b.n - a.n || b.w - a.w || String(a.k).localeCompare(String(b.k)));
+}
+function summary(list) {
+  const n = list.length, w = list.filter(g => g.place === 1).length;
+  let run = 0, bestWin = { n: 0 }, bestDry = { n: 0 }, cur = { win: null, n: 0 };
+  let winRun = [], dryRun = [];
+  list.forEach(g => {
+    if (g.place === 1) { winRun.push(g); dryRun = []; } else { dryRun.push(g); winRun = []; }
+    if (winRun.length > bestWin.n) bestWin = { n: winRun.length, from: winRun[0], to: g };
+    if (dryRun.length > bestDry.n) bestDry = { n: dryRun.length, from: dryRun[0], to: g };
+  });
+  for (let i = n - 1; i >= 0; i--) { const won = list[i].place === 1; if (cur.win === null) cur.win = won; if (won !== cur.win) break; cur.n++; run++; }
+  const scored = list.filter(g => g.score != null);
+  const top = scored.reduce((b, g) => (!b || g.score > b.score ? g : b), null);
+  return {
+    n, w, rate: pct(w, n), avg: n ? list.reduce((a, g) => a + g.place, 0) / n : 0, pts: n ? list.reduce((a, g) => a + leaguePts(g.place, g.players), 0) / n : 0,
+    form: list.slice(-10), cur, bestWin, bestDry, top, avgScore: scored.length ? scored.reduce((a, g) => a + g.score, 0) / scored.length : null,
+  };
+}
+
+/* ---------- Pieces ---------- */
+const dots = list => `<span class="dots" role="img" aria-label="Last ${list.length}: ${list.map(g => ord(g.place)).join(', ')}">${list.map(g => `<i class="${g.place === 1 ? 'w' : g.place === 2 ? 'p2' : ''}">${g.place}</i>`).join('')}</span>`;
+const streakText = s => (!s.n ? '' : s.cur.win ? (s.cur.n > 1 ? `On a ${s.cur.n}-game winning streak` : 'Won your last game') : `${plural(s.cur.n, 'game')} since your last win`);
+function gameItem(g) {
+  const meta = [g.map, g.deck && `${g.deck} deck`, `${g.players} players`].filter(Boolean).join(', ');
+  return `<button type="button" class="gitem${g.place === 1 ? ' won' : ''}" data-act="edit" data-id="${esc(g.id)}" aria-label="${esc(`${ord(g.place)} of ${g.players} as ${facLabel(g)}, ${fmtDate(g.date)}. Edit`)}">
+    <span class="place">${g.place}<small>${g.place === 1 ? 'Won' : `of ${g.players}`}</small></span>
+    <span class="gmain"><span class="gfac">${ftok(g.faction, 's')}${esc(facLabel(g))}</span><span class="gmeta">${esc(g.place === 1 ? `${WINS.find(w => w[0] === g.win)[1]} win${meta ? ', ' : ''}${meta}` : meta)}</span>${g.notes ? `<span class="gmeta">${esc(g.notes)}</span>` : ''}</span>
+    <span class="gright">${g.score != null ? `<b>${g.score}</b>` : ''}${esc(fmtDate(g.date))}</span></button>`;
+}
+const statRow = (tok, name, x, extra = '') => `<div class="row">${tok}<div><div class="nm">${esc(name)}</div><div class="meta">${plural(x.w, 'win')} from ${plural(x.n, 'game')}, average finish ${one(x.avg)}${extra}</div><div class="bar"><i style="width:${pct(x.w, x.n)}%"></i></div></div><div class="num">${pct(x.w, x.n)}%<small>won</small></div></div>`;
+function emptyState() {
+  if (state.error) return `<div class="card empty"><h2>Can't save games here</h2><p>This browser isn't letting the app keep anything. Turn off private browsing, or add the app to your home screen and open it from there.</p></div>`;
+  if (!state.ready) return `<div class="card empty"><h2>${state.slow ? "Can't reach your games yet" : 'Loading your games'}</h2><p>${state.slow ? 'Still trying. They appear here as soon as they load.' : ''}</p></div>`;
+  if (!state.games.length) return `<div class="card empty"><h2>No games yet</h2><p>Log a game when you finish one: where you came, your faction, the map and the deck. Your record builds from there.</p><button type="button" class="logbtn" data-act="new">${svg('<path d="M12 5v14M5 12h14"/>', 2.4)}Log your first game</button></div>`;
+  return `<div class="card empty"><h2>No games in ${esc(periodName())}</h2><p>Pick another year at the top, or log a game.</p></div>`;
+}
+
+/* ---------- Views ---------- */
+function renderHome() {
+  const list = inView();
+  if (!list.length) return emptyState();
+  const s = summary(list);
+  const facs = group(list, g => g.faction), maps = group(list, g => g.map);
+  const best = facs.filter(f => f.n >= 3).sort((a, b) => b.w / b.n - a.w / a.n || a.avg - b.avg)[0] || facs[0];
+  const fav = facs[0], bestMap = maps.filter(m => m.n >= 2).sort((a, b) => b.w / b.n - a.w / a.n || a.avg - b.avg)[0] || maps[0];
+  const last = list[list.length - 1];
+  const tile = (tok, label, name, line) => `<div class="card tile">${tok}<div><small>${label}</small><b>${esc(name)}</b><em>${line}</em></div></div>`;
+  return `<div class="card hero">
+      <div class="big"><b>${s.w}</b><span>${s.w === 1 ? 'win' : 'wins'} from ${plural(s.n, 'game')} in ${esc(periodName())}</span></div>
+      <div class="kpis"><div><b>${s.rate}%</b><small>Win rate</small></div><div><b>${one(s.avg)}</b><small>Average finish</small></div><div><b>${one(s.pts)}</b><small>Points a game</small></div></div>
+      <div class="formrow">${dots(s.form)}<span>${esc(streakText(s))}</span></div>
+      <button type="button" class="logbtn" data-act="new">${svg('<path d="M12 5v14M5 12h14"/>', 2.4)}Log a game</button>
+    </div>
+    <section class="sec"><h2>Last game</h2><div class="glist" style="margin-top:10px">${gameItem(last)}</div></section>
+    <section class="sec"><h2>At a glance</h2><div class="tiles">
+      ${best ? tile(ftok(best.k, 'l'), best.n >= 3 ? 'Best faction' : 'Most played', fac(best.k).short, `${pct(best.w, best.n)}% won, ${plural(best.n, 'game')}`) : ''}
+      ${fav && fav !== best ? tile(ftok(fav.k, 'l'), 'Most played', fac(fav.k).short, `${plural(fav.n, 'game')}, ${plural(fav.w, 'win')}`) : ''}
+      ${bestMap ? tile(mtok(bestMap.k, 'l'), bestMap.n >= 2 ? 'Best map' : 'Map', bestMap.k, `${pct(bestMap.w, bestMap.n)}% won, ${plural(bestMap.n, 'game')}`) : ''}
+      ${s.top ? tile(`<span class="tok l" style="--c:#8A6A1E">${s.top.score}</span>`, 'Highest score', `${s.top.score} points`, `${esc(fac(s.top.faction).short)}, ${esc(fmtDate(s.top.date))}`) : ''}
+    </div></section>`;
+}
+
+function renderGames() {
+  const all = inView();
+  if (!all.length) return `<header style="margin:0 2px 12px"><h2 style="font-size:28px">Games</h2></header>` + emptyState();
+  const f = state.filter;
+  const list = all.filter(g => (!f.faction || g.faction === f.faction) && (!f.map || g.map === f.map) && (!f.result || (f.result === 'won' ? g.place === 1 : g.place !== 1))).reverse();
+  const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
+  const facs = [...new Set(all.map(g => g.faction))].sort(), maps = [...new Set(all.map(g => g.map).filter(Boolean))].sort();
+  return `<header style="margin:0 2px 10px"><h2 style="font-size:28px">Games</h2><p class="hint" style="margin:4px 0 0">${plural(list.length, 'game')} in ${esc(periodName())}${list.length !== all.length ? ` of ${all.length}` : ''}. Tap one to edit it.</p></header>
+    <div class="filters">
+      <select id="flt-faction" aria-label="Faction">${opt('', 'All factions', f.faction)}${facs.map(x => opt(x, fac(x).short, f.faction)).join('')}</select>
+      <select id="flt-map" aria-label="Map">${opt('', 'All maps', f.map)}${maps.map(x => opt(x, x, f.map)).join('')}</select>
+      <select id="flt-result" aria-label="Result">${opt('', 'Wins and losses', f.result)}${opt('won', 'Wins', f.result)}${opt('lost', 'Not won', f.result)}</select>
+    </div>
+    <div class="glist" id="gamelist">${list.length ? list.map(gameItem).join('') : '<div class="card empty"><p>No games match those filters.</p></div>'}</div>`;
+}
+
+function renderStats() {
+  const list = inView();
+  if (!list.length) return `<header style="margin:0 2px 12px"><h2 style="font-size:28px">Stats</h2></header>` + emptyState();
+  const s = summary(list);
+  const maxPl = Math.max(...list.map(g => g.players));
+  const places = Array.from({ length: maxPl }, (_, i) => list.filter(g => g.place === i + 1).length);
+  const most = Math.max(1, ...places);
+  const facs = group(list, g => g.faction), maps = group(list, g => g.map), decks = group(list, g => g.deck), sizes = group(list, g => g.players).sort((a, b) => a.k - b.k);
+  const vbs = group(list.filter(g => g.faction === 'Vagabond'), g => g.vb);
+  const wins = WINS.map(([k, label]) => [label, list.filter(g => g.place === 1 && g.win === k).length]).filter(x => x[1]);
+  // Through the year by month, or every year in all time.
+  const buckets = state.year === 'all'
+    ? [...new Set(list.map(yearOf))].sort().map(y => [String(y).slice(2), String(y), list.filter(g => yearOf(g) === y)])
+    : MON.map((m, i) => [m[0], m, list.filter(g => Number(g.date.slice(5, 7)) === i + 1)]);
+  const peak = Math.max(1, ...buckets.map(b => b[2].length));
+  const notPlayed = FACTIONS.filter(f => !facs.some(x => x.k === f.name));
+  const noWin = facs.filter(x => !x.w);
+  const range = r => (r.n ? `${fmtDate(r.from.date)} to ${fmtDate(r.to.date)}` : '');
+  return `<header style="margin:0 2px 4px"><h2 style="font-size:28px">Stats</h2><p class="hint" style="margin:4px 0 0">${plural(s.n, 'game')} in ${esc(periodName())}.</p></header>
+    <section class="sec" style="margin-top:14px"><h2>Where you finish</h2><p class="hint">Average finish ${one(s.avg)}, ${pct(places[0] + (places[1] || 0), s.n)}% in the top two.</p>
+      <div class="card cols" role="img" aria-label="${places.map((c, i) => `${ord(i + 1)}: ${c}`).join(', ')}">${places.map((c, i) => `<div><b>${c}</b><span style="height:${Math.max(4, (100 * c) / most)}%"><i style="height:${i === 0 ? 100 : 0}%"></i></span><small>${ord(i + 1)}</small></div>`).join('')}</div></section>
+    <section class="sec"><h2>Factions</h2><p class="hint">Most played first.</p><div class="card rows">${facs.map(x => statRow(ftok(x.k), fac(x.k).name, x, x.k === 'Vagabond' && vbs.length ? `. As ${vbs.slice(0, 3).map(v => `${v.k} ${v.n}`).join(', ')}` : '')).join('')}</div>
+      ${noWin.length || notPlayed.length ? `<div class="card" style="margin-top:10px">${noWin.length ? `<p class="hint" style="margin:12px 14px 0">No win yet with</p><div class="chips">${noWin.map(x => `<span>${ftok(x.k, 's')}${esc(fac(x.k).short)}</span>`).join('')}</div>` : ''}${notPlayed.length ? `<p class="hint" style="margin:12px 14px 0">Not played${state.year === 'all' ? ' yet' : ` in ${state.year}`}</p><div class="chips">${notPlayed.map(f => `<span>${ftok(f.name, 's')}${esc(f.short)}</span>`).join('')}</div>` : ''}</div>` : ''}</section>
+    ${vbs.length ? `<section class="sec"><h2>Vagabond characters</h2><div class="card rows">${vbs.map(x => statRow(ftok('Vagabond'), x.k, x)).join('')}</div></section>` : ''}
+    ${maps.length ? `<section class="sec"><h2>Maps</h2><div class="card rows">${maps.map(x => statRow(mtok(x.k), x.k, x)).join('')}</div></section>` : ''}
+    ${decks.length ? `<section class="sec"><h2>Card decks</h2><div class="card rows">${decks.map(x => statRow(dtok(x.k), x.k, x)).join('')}</div></section>` : ''}
+    <section class="sec"><h2>Player counts</h2><div class="card rows">${sizes.map(x => statRow(`<span class="tok round" style="--c:#56605A">${x.k}</span>`, `${x.k}-player games`, x)).join('')}</div></section>
+    <section class="sec"><h2>${state.year === 'all' ? 'Year by year' : 'Through the year'}</h2><p class="hint">Games each ${state.year === 'all' ? 'year' : 'month'}, with wins in gold.</p>
+      <div class="card cols" role="img" aria-label="${buckets.map(b => `${b[1]}: ${b[2].length} games, ${b[2].filter(g => g.place === 1).length} wins`).join('; ')}">${buckets.map(b => { const n = b[2].length, w = b[2].filter(g => g.place === 1).length; return `<div><b>${n || ''}</b><span style="height:${n ? Math.max(4, (100 * n) / peak) : 2}%"><i style="height:${n ? (100 * w) / n : 0}%"></i></span><small>${b[0]}</small></div>`; }).join('')}</div></section>
+    <section class="sec"><h2>Records</h2><div class="card rows">
+      <div class="kv"><span>Longest winning streak</span><span class="val">${s.bestWin.n ? `${plural(s.bestWin.n, 'win')}<br><small style="color:var(--ink3);font-weight:500">${esc(range(s.bestWin))}</small>` : 'No wins yet'}</span></div>
+      <div class="kv"><span>Longest wait for a win</span><span class="val">${s.bestDry.n ? `${plural(s.bestDry.n, 'game')}<br><small style="color:var(--ink3);font-weight:500">${esc(range(s.bestDry))}</small>` : 'Never lost'}</span></div>
+      <div class="kv"><span>Highest score</span><span class="val">${s.top ? `${s.top.score}, ${esc(fac(s.top.faction).short)}<br><small style="color:var(--ink3);font-weight:500">${esc(fmtDate(s.top.date))}</small>` : 'No scores yet'}</span></div>
+      <div class="kv"><span>Average score</span><span class="val">${s.avgScore != null ? one(s.avgScore) : 'No scores yet'}</span></div>
+      ${wins.length ? `<div class="kv"><span>How you win</span><span class="val">${wins.map(([l, c]) => `${l} ${c}`).join(', ')}</span></div>` : ''}
+    </div></section>
+    <section class="sec"><h2>Backup</h2><p class="hint">Your games are kept on this phone. Save a backup now and then (to Files or iCloud Drive, say), and import it to bring them back or move them to another phone. ${lastBackup() ? `Last backup ${esc(fmtDate(lastBackup().slice(0, 10)))}.` : 'No backup saved yet.'}</p>
+      <div class="card tools"><button type="button" data-act="backup">Save a backup</button><button type="button" data-act="copy">Copy as CSV</button><label for="import">Import CSV<input type="file" id="import" accept=".csv,text/csv"></label></div></section>`;
+}
+
+function render() {
+  const years = [...new Set(state.games.map(yearOf))].sort((a, b) => b - a);
+  if (typeof state.year === 'number' && !years.includes(state.year)) years.unshift(state.year);
+  $('year').innerHTML = years.map(y => `<option value="${y}"${y === state.year ? ' selected' : ''}>${y}</option>`).join('') + `<option value="all"${state.year === 'all' ? ' selected' : ''}>All time</option>`;
+  // A nudge on Home to save a backup: after 10 games with none, or a month since the last.
+  const lb = lastBackup(), due = state.games.length >= 10 && (!lb || Date.now() - Date.parse(lb) > 30 * 864e5);
+  $('note').innerHTML = state.view === 'home' && due ? `<p class="note">${lb ? 'It\'s been a month since your last backup.' : 'Your games are only on this phone so far.'}<button type="button" data-act="backup">Save a backup</button></p>` : '';
+  for (const v of ['home', 'games', 'stats']) {
+    const el = $(`v-${v}`);
+    el.hidden = v !== state.view;
+    el.innerHTML = v !== state.view ? '' : v === 'home' ? renderHome() : v === 'games' ? renderGames() : renderStats();
+  }
+  document.querySelectorAll('nav.tabs a').forEach(a => (a.dataset.view === state.view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+}
+
+/* ---------- The log sheet ---------- */
+const segs = (id, name, items) => { $(id).innerHTML = items.map(([v, label]) => `<input type="radio" name="${name}" id="${name}-${v}" value="${esc(v)}"><label for="${name}-${v}">${label}</label>`).join(''); };
+segs('seg-players', 'players', [2, 3, 4, 5, 6].map(n => [n, n]));
+segs('seg-place', 'place', [1, 2, 3, 4, 5, 6].map(n => [n, ord(n)]));
+segs('seg-win', 'win', WINS);
+segs('seg-map', 'map', MAPS.map(m => [m, `${mtok(m)}${m}`]));
+segs('seg-deck', 'deck', DECKS.map(d => [d, d === 'Standard' ? 'Standard' : 'Exiles and Partisans']));
+$('f-faction').innerHTML = '<option value="">Choose a faction</option>' + FACTIONS.map(f => `<option value="${esc(f.name)}">${esc(f.name)}</option>`).join('');
+$('f-vb').innerHTML = '<option value="">Not sure</option>' + VAGABONDS.map(v => `<option value="${v}">${v}</option>`).join('');
+const radio = name => { const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : ''; };
+const setRadio = (name, v) => { document.querySelectorAll(`input[name="${name}"]`).forEach(r => { r.checked = String(r.value) === String(v); }); };
+function syncForm() {
+  const n = Number(radio('players')) || 6;
+  document.querySelectorAll('input[name="place"]').forEach(r => { r.disabled = Number(r.value) > n; if (r.disabled && r.checked) r.checked = false; });
+  $('fld-win').hidden = radio('place') !== '1';
+  $('fld-vb').hidden = $('f-faction').value !== 'Vagabond';
+}
+function openForm(g) {
+  state.editing = g ? g.id : null;
+  const last = [...state.games].sort(byDate).pop();
+  $('f-title').textContent = g ? 'Edit game' : 'Log a game';
+  $('f-date').value = g ? g.date : todayISO();
+  $('f-score').value = g && g.score != null ? g.score : '';
+  setRadio('players', g ? g.players : last ? last.players : 4);
+  setRadio('place', g ? g.place : '');
+  setRadio('win', g ? g.win || 'points' : 'points');
+  $('f-faction').value = g ? (FACTIONS.some(f => f.name === g.faction) ? g.faction : '') : '';
+  $('f-vb').value = g ? g.vb : '';
+  setRadio('map', g ? g.map : '');
+  setRadio('deck', g ? g.deck : '');
+  $('f-notes').value = g ? g.notes : '';
+  $('f-err').textContent = '';
+  $('f-del').hidden = !g; $('f-del').classList.remove('armed'); $('f-del').textContent = 'Delete';
+  syncForm();
+  $('scrim').hidden = false;
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => (g ? $('f-save') : $('f-date')).focus(), 30);
+}
+function closeForm() { $('scrim').hidden = true; document.body.style.overflow = ''; state.editing = null; }
+
+let toastTimer;
+function toast(msg, undo) {
+  $('toast-msg').textContent = msg;
+  $('toast-undo').hidden = !undo;
+  $('toast-undo').onclick = undo ? () => { $('toast').hidden = true; undo(); } : null;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, undo ? 7000 : 3200);
+}
+const problem = () => 'That didn\'t save: this phone\'s storage for the app is full or blocked.';
+
+function save(ev) {
+  ev.preventDefault();
+  const err = m => { $('f-err').textContent = m; };
+  if (state.error) return err('This browser isn\'t letting the app save.');
+  const date = $('f-date').value, players = Number(radio('players')), place = Number(radio('place')), faction = $('f-faction').value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return err('Pick the date the game finished.');
+  if (!players) return err('Pick how many players there were.');
+  if (!place) return err('Pick where you finished.');
+  if (!faction) return err('Pick your faction.');
+  const scoreRaw = $('f-score').value.trim();
+  const score = scoreRaw === '' ? null : Math.round(Number(scoreRaw));
+  if (scoreRaw !== '' && !(score >= 0 && score <= 99)) return err('A score is a number from 0 to 99.');
+  const old = state.editing && state.games.find(g => g.id === state.editing);
+  const data = { date, players, place, win: place === 1 ? radio('win') || 'points' : '', faction, vb: faction === 'Vagabond' ? $('f-vb').value : '', map: radio('map'), deck: radio('deck'), score, notes: $('f-notes').value.trim().slice(0, 200), added: old && old.added ? old.added : new Date().toISOString() };
+  const id = state.editing || newId();
+  $('f-save').disabled = true;
+  try {
+    put(id, data);
+    closeForm();
+    toast(old ? 'Game updated' : place === 1 ? 'Win logged' : `${ord(place)} place logged`);
+  } catch (e) {
+    err(problem(e));
+  } finally { $('f-save').disabled = false; }
+}
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
+
+function remove() {
+  const btn = $('f-del');
+  if (!btn.classList.contains('armed')) { btn.classList.add('armed'); btn.textContent = 'Tap again to delete'; setTimeout(() => { btn.classList.remove('armed'); btn.textContent = 'Delete'; }, 3500); return; }
+  const g = state.games.find(x => x.id === state.editing);
+  if (!g) return;
+  try {
+    drop(g.id);
+    closeForm();
+    const { id, ...body } = g;
+    toast('Game deleted', () => { try { put(id, body); toast('Game put back'); } catch (e) { toast(problem(e)); } });
+  } catch (e) { $('f-err').textContent = problem(e); }
+}
+
+/* ---------- Backup ---------- */
+const HEAD = ['Date', 'Place', 'Players', 'Win type', 'Faction', 'Vagabond', 'Map', 'Deck', 'Score', 'Notes'];
+const csvCell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+const toCSV = () => [HEAD, ...[...state.games].sort(byDate).map(g => [g.date, g.place, g.players, g.win, g.faction, g.vb, g.map, g.deck, g.score ?? '', g.notes])].map(r => r.map(csvCell).join(',')).join('\n') + '\n';
+function parseCSV(text) {
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(cell); cell = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; } else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+async function importCSV(file) {
+  if (state.error) return toast('This browser isn\'t letting the app save.');
+  const rows = parseCSV(await file.text());
+  const head = (rows.shift() || []).map(h => h.trim().toLowerCase());
+  const at = name => head.indexOf(name);
+  if (at('date') < 0 || at('place') < 0 || at('faction') < 0) return toast('That file needs Date, Place and Faction columns.');
+  const seen = new Set(state.games.map(g => [g.date, g.place, g.faction, g.map, g.score ?? ''].join('|')));
+  let added = 0, skipped = 0;
+  const fresh = [];
+  for (const r of rows) {
+    const get = n => (at(n) >= 0 ? String(r[at(n)] ?? '').trim() : '');
+    const raw = { date: get('date'), place: get('place'), players: get('players') || 4, win: get('win type').toLowerCase(), faction: FACTIONS.find(f => f.name.toLowerCase() === get('faction').toLowerCase() || f.short.toLowerCase() === get('faction').toLowerCase())?.name || get('faction'), vb: get('vagabond'), map: get('map'), deck: get('deck'), score: get('score'), notes: get('notes') };
+    const g = clean('x', raw);
+    if (!g || !g.faction || g.faction === 'Unknown') { skipped++; continue; }
+    const key = [g.date, g.place, g.faction, g.map, g.score ?? ''].join('|');
+    if (seen.has(key)) { skipped++; continue; }
+    seen.add(key);
+    const { id, ...body } = g;
+    body.added = new Date().toISOString();
+    fresh.push({ id: newId(), ...body }); added++;
+  }
+  try { if (fresh.length) writeAll([...(readRaw() || []), ...fresh]); } catch (e) { return toast(problem(e)); }
+  toast(`${plural(added, 'game')} imported${skipped ? `, ${skipped} skipped` : ''}`);
+}
+
+// A backup file: the share sheet on phones (Save to Files), a download elsewhere.
+async function backup() {
+  const name = `my-root-games-${todayISO()}.csv`, data = toCSV();
+  const done = () => { try { localStorage.setItem(BACKUP_KEY, new Date().toISOString()); } catch { /* nothing to remember it in */ } render(); toast('Backup saved'); };
+  try {
+    const file = new File([data], name, { type: 'text/csv' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'My Root games' }); return done(); }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type: 'text/csv' }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  done();
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+  if (act === 'new') openForm(null);
+  else if (act === 'edit') { const g = state.games.find(x => x.id === el.dataset.id); if (g) openForm(g); }
+  else if (act === 'close') closeForm();
+  else if (act === 'copy') { try { await navigator.clipboard.writeText(toCSV()); toast('Copied as CSV'); } catch { toast('Copying isn\'t allowed here'); } }
+  else if (act === 'backup') backup();
+});
+$('scrim').addEventListener('click', e => { if (e.target === $('scrim')) closeForm(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('scrim').hidden) closeForm(); });
+$('form').addEventListener('submit', save);
+$('form').addEventListener('change', syncForm);
+$('f-del').addEventListener('click', remove);
+$('year').addEventListener('change', e => { state.year = e.target.value === 'all' ? 'all' : Number(e.target.value); render(); });
+document.addEventListener('change', e => {
+  const k = { 'flt-faction': 'faction', 'flt-map': 'map', 'flt-result': 'result' }[e.target.id];
+  if (k) { state.filter[k] = e.target.value; render(); }
+  if (e.target.id === 'import' && e.target.files[0]) { importCSV(e.target.files[0]); e.target.value = ''; }
+});
+const route = () => { const h = location.hash.slice(1); state.view = h === 'games' || h === 'stats' ? h : 'home'; render(); window.scrollTo(0, 0); };
+addEventListener('hashchange', route);
+// Another tab or window of the app saved something: show it here too.
+addEventListener('storage', e => { if (e.key === KEY) { loadGames(); render(); } });
+
+/* ---------- Start ---------- */
+loadGames();
+state.ready = true;
+{ const y = new Date().getFullYear(); state.year = state.games.some(g => yearOf(g) === y) ? y : 'all'; }
+route();
+// Ask the browser to keep the app's storage even when the phone is short of space.
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  // When a new version of the app takes over, reload once so its files show straight away.
+  const hadOne = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadOne && !reloading) { reloading = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js').catch(() => { /* offline support is optional */ });
+}
+}
+</script>
+
+</body>
+</html>
