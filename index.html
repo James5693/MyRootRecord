@@ -92,7 +92,10 @@ a.tile,a.row{color:inherit;text-decoration:none}
 .strip{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;background:var(--glass);border:1px solid rgba(167,201,122,.35);border-radius:16px;overflow:hidden}
 .strip .lmain{display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:52px}
 .strip .lmain .pill{min-width:0;min-height:32px;padding:0 10px;border-radius:10px;font-size:13px}
-.strip .stext{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip .stext{display:grid;min-width:0;line-height:1.25}
+.strip .stext b,.strip .stext small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip .stext b{font-weight:600;font-size:15px}
+.strip .stext small{font-size:12.5px;color:var(--ink3)}
 .strip .lres{border-top:0;border-left:1px solid var(--line);min-height:52px;padding:0 14px;font-size:14.5px}
 .empty{text-align:center;padding:34px 20px}
 .empty h2{font-size:26px;margin-bottom:6px}
@@ -253,7 +256,7 @@ details.fold[open]>summary::after{transform:rotate(-135deg) translateX(-2px)}
 .grow label small{color:var(--ink3);font-size:13px}
 .grow input[type=number]{width:100%;min-height:46px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--glass);font-size:16px;text-align:center}
 .grow input[type=number]:disabled{opacity:.4}
-.fld legend small{font-weight:500;color:var(--ink3);margin-left:6px}
+.fld legend small,.fld>label small{font-weight:500;color:var(--ink3);margin-left:6px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
 .err{color:#F6BAA4;font-size:14px;margin:-6px 0 12px;min-height:0}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
@@ -317,7 +320,7 @@ details.fold[open]>summary::after{transform:rotate(-135deg) translateX(-2px)}
       <fieldset class="fld"><legend>Landmarks</legend><div class="seg wide picks" id="seg-landmarks"></div></fieldset>
       <fieldset class="fld" style="margin-bottom:4px"><legend>Hirelings <small id="hire-n"></small></legend><div class="seg picks hire" id="seg-hirelings"></div></fieldset>
     </details>
-    <div class="fld"><label for="f-notes">Notes</label><input type="text" id="f-notes" maxlength="200" placeholder="Anything worth remembering"></div>
+    <div class="fld"><label for="f-notes">Notes <small>Also names the game on Home while it's going</small></label><input type="text" id="f-notes" maxlength="200" placeholder="A name for the game, or anything worth remembering"></div>
     <p class="err" id="f-err" role="alert"></p>
     <div class="acts">
       <button type="button" class="del" id="f-del" hidden>Delete</button>
@@ -423,6 +426,9 @@ function loadGames() {
 function writeAll(list) { localStorage.setItem(KEY, JSON.stringify(list)); loadGames(); render(); }
 const put = (id, data) => writeAll([...(readRaw() || []).filter(d => d && d.id !== id), { id, ...data }]);
 const drop = id => writeAll((readRaw() || []).filter(d => d && d.id !== id));
+const storeSet = (id, data) => put(id, data), storeDel = id => drop(id);
+// Little things this phone remembers between visits, like the stage you last logged at.
+const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem(`my-root-record:${k}`); localStorage.setItem(`my-root-record:${k}`, v); } catch { /* not kept */ } return null; };
 const lastBackup = () => { try { return localStorage.getItem(BACKUP_KEY) || ''; } catch { return ''; } };
 // Goals for each year, kept on this phone too: { "2027": { wins: 15, played: 13 } }.
 const GOALS_KEY = 'my-root-record:goals:v1';
@@ -625,18 +631,20 @@ const extras = g => (g.landmarks.length || g.hirelings.length ? `<span class="xc
 const dayOf = g => Math.max(1, daysBetween(g.date, todayISO()) + 1);
 const liveAct = g => (g.setup ? ['start', 'Pick faction'] : ['finish', 'Add result']);
 function liveItem(g) {
-  const meta = [g.map, deckShort(g.deck), `${g.players} players`, g.setup && (g.landmarks.length || g.hirelings.length) ? [plural(g.landmarks.length, 'landmark'), plural(g.hirelings.length, 'hireling')].join(', ') : ''].filter(Boolean).join(', ');
+  const meta = [gameLabel(g), g.map, deckShort(g.deck), `${g.players} players`, g.setup && g.landmarks.length ? plural(g.landmarks.length, 'landmark') : '', g.setup && g.hirelings.length ? plural(g.hirelings.length, 'hireling') : ''].filter(Boolean).join(', ');
   const [act, label] = liveAct(g);
   const name = g.setup ? (g.faction ? facLabel(g) : 'Faction not picked yet') : facLabel(g);
-  return `<div class="litem"><button type="button" class="lmain" data-act="edit" data-id="${esc(g.id)}" aria-label="${esc(`${g.setup ? 'Game being set up' : facLabel(g)}, ${g.setup ? 'setup began' : 'started'} ${fmtDate(g.date)}. Edit`)}"><span class="pill${g.setup ? ' su' : ''}">${g.setup ? 'Setup' : `Day ${dayOf(g)}`}</span>
+  return `<div class="litem"><button type="button" class="lmain" data-act="edit" data-id="${esc(g.id)}" aria-label="${esc(`${g.setup ? 'Game being set up' : facLabel(g)}, ${g.setup ? 'setup began' : 'started'} ${fmtDate(g.date)}. Edit`)}"><span class="pill${g.setup ? ' su' : ''}">${g.setup ? `Setup day ${dayOf(g)}` : `Day ${dayOf(g)}`}</span>
     <span class="gmain"><span class="gfac">${g.faction ? ftok(g.faction, 's') : ''}${esc(name)}</span><span class="gmeta">${esc(meta)}</span></span></button>
     <button type="button" class="lres" data-act="${act}" data-id="${esc(g.id)}">${label}</button></div>`;
 }
 // On Home, games in progress are one line each, above your record.
+// The first line is the game's Notes, if it has any (a name for it, say), or the faction; under it, the faction, map and deck.
+const gameLabel = g => (g.notes || '').split(/\n/)[0].slice(0, 40);
 function liveStrip(g) {
-  const [act, label] = liveAct(g);
-  const text = g.setup ? ['Setting up', g.map].filter(Boolean).join(', ') : [fac(g.faction).short, g.map].filter(Boolean).join(', ');
-  return `<div class="strip"><button type="button" class="lmain" data-act="edit" data-id="${esc(g.id)}" aria-label="${esc(`${g.setup ? 'Game being set up' : facLabel(g)}. Edit`)}"><span class="pill${g.setup ? ' su' : ''}">${g.setup ? 'Setup' : `Day ${dayOf(g)}`}</span>${g.faction ? ftok(g.faction, 's') : ''}<span class="stext">${esc(text)}</span></button><button type="button" class="lres" data-act="${act}" data-id="${esc(g.id)}">${label}</button></div>`;
+  const [act, label] = liveAct(g), who = g.faction ? fac(g.faction).short : 'Setting up';
+  const title = gameLabel(g) || who, sub = [gameLabel(g) ? who : '', g.map, deckShort(g.deck)].filter(Boolean).join(', ');
+  return `<div class="strip"><button type="button" class="lmain" data-act="edit" data-id="${esc(g.id)}" aria-label="${esc(`${title}, ${sub}. Edit`)}"><span class="pill${g.setup ? ' su' : ''}">${g.setup ? `Setup day ${dayOf(g)}` : `Day ${dayOf(g)}`}</span>${g.faction ? ftok(g.faction, 's') : ''}<span class="stext"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button><button type="button" class="lres" data-act="${act}" data-id="${esc(g.id)}">${label}</button></div>`;
 }
 const liveSection = () => { const l = liveGames(); return l.length ? `<section class="sec" style="margin:0 0 24px"><h2>In progress</h2><p class="hint">Games being set up or played. They join your stats once they have a result.</p><div class="glist">${l.map(liveItem).join('')}</div></section>` : ''; };
 const liveStrips = () => { const l = liveGames(); return l.length ? `<div class="strips" role="group" aria-label="In progress">${l.map(liveStrip).join('')}</div>` : ''; };
@@ -868,6 +876,8 @@ function goRecap(i) {
 function closeRecap() { $('recap').hidden = true; document.body.style.overflow = ''; if (recapFrom && recapFrom.isConnected) recapFrom.focus(); }
 
 function render() {
+  // Shown All time only because this year had no results yet: once it has one, show this year.
+  if (state.autoYear !== false && state.year === 'all') { const y = new Date().getFullYear(); if (finished().some(g => yearOf(g) === y)) state.year = y; }
   const years = [...new Set(finished().map(yearOf))].sort((a, b) => b - a);
   if (typeof state.year === 'number' && !years.includes(state.year)) years.unshift(state.year);
   $('year').innerHTML = years.map(y => `<option value="${y}"${y === state.year ? ' selected' : ''}>${y}</option>`).join('') + `<option value="all"${state.year === 'all' ? ' selected' : ''}>All time</option>`;
@@ -955,7 +965,8 @@ function openForm(g, mode = '') {
   state.starting = !!(g && g.setup && mode === 'start');
   const last = [...state.games].sort(byDate).filter(x => !x.setup).pop();
   $('f-title').textContent = !g ? 'Log a game' : state.finishing ? 'Add your result' : state.starting ? 'Pick your faction' : g.setup ? 'Game being set up' : g.live ? 'Game in progress' : 'Edit game';
-  setRadio('status', state.finishing || (g && !g.live) || !g ? 'done' : state.starting ? 'live' : g.setup ? 'setup' : 'live');
+  const usual = ['setup', 'live', 'done'].includes(pref('stage')) ? pref('stage') : 'done';
+  setRadio('status', !g ? usual : state.finishing || !g.live ? 'done' : state.starting ? 'live' : g.setup ? 'setup' : 'live');
   lastStatus = radio('status');
   $('f-started').value = state.finishing ? (g.setup ? todayISO() : g.date) : g && g.started ? g.started : '';
   $('f-date').value = state.finishing || state.starting ? todayISO() : g ? g.date : todayISO();
@@ -964,7 +975,7 @@ function openForm(g, mode = '') {
   setRadio('place', g ? g.place : '');
   setRadio('win', g ? g.win || 'points' : 'points');
   setRadio('faction', g && FACTIONS.some(f => f.name === g.faction) ? g.faction : '');
-  $('fld-setup').open = !!(g && g.setup && !state.starting && !state.finishing);
+  $('fld-setup').open = radio('status') === 'setup' && !state.starting && !state.finishing;
   $('f-vb').value = g ? g.vb : '';
   setRadio('map', g ? g.map : '');
   setRadio('deck', g ? g.deck : '');
@@ -1019,10 +1030,14 @@ function save(ev) {
   const reached = live ? [] : goalStatus(gy, [...state.games.filter(g => g.id !== id), clean(id, data)]).filter(x => x.done && !had.has(x.G.k));
   const goalNote = reached.length ? `. Goal reached: ${reached.map(x => x.G.text(x.n)).join(', ')}` : '';
   $('f-save').disabled = true;
+  if (!old) pref('stage', st);
+  const before = old ? (({ id: _, ...b }) => b)(old) : null;
+  // Undo: a new game goes again; a changed one goes back to how it was.
+  const undo = async () => { try { if (before) await storeSet(id, before); else await storeDel(id); toast(before ? 'Change undone' : 'Game removed'); } catch (e) { toast(problem(e)); } };
   try {
     put(id, data);
     closeForm();
-    toast((setup ? (old ? 'Setup updated' : 'Setup saved') : live ? (old && !old.setup ? 'Game updated' : 'Game started') : old && old.live ? (place === 1 ? 'Win added' : `${ord(place)} place added`) : old ? 'Game updated' : place === 1 ? 'Win logged' : `${ord(place)} place logged`) + goalNote);
+    toast((setup ? (old ? 'Setup updated' : 'Setup saved') : live ? (old && !old.setup ? 'Game updated' : 'Game started') : old && old.live ? (place === 1 ? 'Win added' : `${ord(place)} place added`) : old ? 'Game updated' : place === 1 ? 'Win logged' : `${ord(place)} place logged`) + goalNote, undo);
   } catch (e) {
     err(problem(e));
   } finally { $('f-save').disabled = false; }
@@ -1045,9 +1060,10 @@ function remove() {
 /* ---------- Backup ---------- */
 // Date is the day a game finished, or started for one still being played (Status "In progress", no place yet),
 // or the day setup began for one being set up (Status "Setting up", where the faction can be blank).
-const HEAD = ['Date', 'Place', 'Players', 'Win type', 'Faction', 'Vagabond', 'Map', 'Deck', 'Score', 'Notes', 'Landmarks', 'Hirelings', 'Started', 'Status'];
+// ID is the game's own ID, so importing a backup skips only games that are already here.
+const HEAD = ['Date', 'Place', 'Players', 'Win type', 'Faction', 'Vagabond', 'Map', 'Deck', 'Score', 'Notes', 'Landmarks', 'Hirelings', 'Started', 'Status', 'ID'];
 const csvCell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-const toCSV = () => [HEAD, ...[...state.games].sort(byDate).map(g => [g.date, g.place ?? '', g.players, g.win, g.faction, g.vb, g.map, g.deck, g.score ?? '', g.notes, g.landmarks.join('; '), g.hirelings.join('; '), g.started, g.setup ? 'Setting up' : g.live ? 'In progress' : 'Finished'])].map(r => r.map(csvCell).join(',')).join('\n') + '\n';
+const toCSV = () => [HEAD, ...[...state.games].sort(byDate).map(g => [g.date, g.place ?? '', g.players, g.win, g.faction, g.vb, g.map, g.deck, g.score ?? '', g.notes, g.landmarks.join('; '), g.hirelings.join('; '), g.started, g.setup ? 'Setting up' : g.live ? 'In progress' : 'Finished', g.id])].map(r => r.map(csvCell).join(',')).join('\n') + '\n';
 function parseCSV(text) {
   const rows = []; let row = [], cell = '', q = false;
   for (let i = 0; i < text.length; i++) {
@@ -1064,8 +1080,11 @@ async function importCSV(file) {
   const head = (rows.shift() || []).map(h => h.trim().toLowerCase());
   const at = name => head.indexOf(name);
   if (at('date') < 0 || at('place') < 0 || at('faction') < 0) return toast('That file needs Date, Place and Faction columns.');
-  const keyOf = g => [g.date, g.setup ? 'setup' : g.live ? 'live' : g.place, g.faction, g.map, g.score ?? ''].join('|');
-  const seen = new Set(state.games.map(keyOf));
+  // A game with an ID is skipped only if a game with that ID is here already. A file without IDs (an older backup or
+  // your own sheet) is matched on every detail, and only against games already here, never against its own rows:
+  // two games can share a day, faction and map when several run at once.
+  const keyOf = g => JSON.stringify([g.date, g.setup ? 'setup' : g.live ? 'live' : g.place, g.players, g.faction, g.vb, g.map, g.deck, g.score ?? '', g.landmarks, g.hirelings, g.notes, g.started]);
+  const ids = new Set(state.games.map(g => g.id)), seen = new Set(state.games.map(keyOf));
   let added = 0, skipped = 0;
   const fresh = [];
   for (const r of rows) {
@@ -1074,12 +1093,13 @@ async function importCSV(file) {
     const raw = { live: /progress|playing|setting|setup|draft/i.test(get('status')), setup: /setting|setup|draft/i.test(get('status')), started: get('started'), landmarks: split(get('landmarks')).map(x => LANDMARKS.find(l => l[0].toLowerCase() === x.toLowerCase())?.[0] || x), hirelings: split(get('hirelings')), date: get('date'), place: get('place'), players: get('players') || 4, win: get('win type').toLowerCase(), faction: FACTIONS.find(f => f.name.toLowerCase() === get('faction').toLowerCase() || f.short.toLowerCase() === get('faction').toLowerCase())?.name || get('faction'), vb: get('vagabond'), map: get('map'), deck: get('deck'), score: get('score'), notes: get('notes') };
     const g = clean('x', raw);
     if (!g || (!g.setup && (!g.faction || g.faction === 'Unknown'))) { skipped++; continue; }
-    const key = keyOf(g);
-    if (seen.has(key)) { skipped++; continue; }
-    seen.add(key);
+    const rowId = /^[A-Za-z0-9_-]{1,64}$/.test(get('id')) ? get('id') : '';
+    if (rowId ? ids.has(rowId) : seen.has(keyOf(g))) { skipped++; continue; }
+    const gid = rowId || newId();
+    ids.add(gid);
     const { id, ...body } = g;
     body.added = new Date().toISOString();
-    fresh.push({ id: newId(), ...body }); added++;
+    fresh.push({ id: gid, ...body }); added++;
   }
   try { if (fresh.length) writeAll([...(readRaw() || []), ...fresh]); } catch (e) { return toast(problem(e)); }
   toast(`${plural(added, 'game')} imported${skipped ? `, ${skipped} skipped` : ''}`);
@@ -1151,7 +1171,7 @@ $('form').addEventListener('change', e => {
   syncForm();
 });
 $('f-del').addEventListener('click', remove);
-$('year').addEventListener('change', e => { state.year = e.target.value === 'all' ? 'all' : Number(e.target.value); render(); });
+$('year').addEventListener('change', e => { state.autoYear = false; state.year = e.target.value === 'all' ? 'all' : Number(e.target.value); render(); });
 document.addEventListener('change', e => {
   const k = { 'flt-faction': 'faction', 'flt-map': 'map', 'flt-result': 'result' }[e.target.id];
   if (k) { state.filter[k] = e.target.value; render(); }
@@ -1176,7 +1196,7 @@ addEventListener('storage', e => { if (e.key === KEY) { loadGames(); render(); }
 loadGames();
 loadGoals();
 state.ready = true;
-{ const y = new Date().getFullYear(); state.year = state.games.some(g => yearOf(g) === y) ? y : 'all'; }
+{ const y = new Date().getFullYear(); state.year = finished().some(g => yearOf(g) === y) ? y : 'all'; }
 route();
 // Ask the browser to keep the app's storage even when the phone is short of space.
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
