@@ -16,7 +16,7 @@
 <link rel="preload" href="fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Alegreya";font-style:normal;font-weight:400 900;font-display:swap;src:url("fonts/alegreya.woff2") format("woff2")}
-:root{color-scheme:dark;--bg1:#27482F;--bg2:#182C21;--bg3:#0F1B14;--ink:#F0F2E8;--ink2:rgba(240,242,232,.78);--ink3:rgba(240,242,232,.64);--glass:rgba(240,242,232,.07);--glass2:rgba(240,242,232,.13);--line:rgba(240,242,232,.12);--gold:#F2B84B;--gold-ink:#2C1E04;--moss:#A7C97A;--serif:"Alegreya",Georgia,"Iowan Old Style",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif}
+:root{color-scheme:dark;--bg1:#27482F;--bg2:#182C21;--bg3:#0F1B14;--ink:#F0F2E8;--ink2:rgba(240,242,232,.78);--ink3:rgba(240,242,232,.72);--glass:rgba(240,242,232,.07);--glass2:rgba(240,242,232,.13);--line:rgba(240,242,232,.12);--gold:#F2B84B;--gold-ink:#2C1E04;--moss:#A7C97A;--serif:"Alegreya",Georgia,"Iowan Old Style",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg3)}
 body{margin:0;min-height:100dvh;font:16px/1.45 var(--sans);color:var(--ink);background:radial-gradient(120% 70% at 50% 0%,var(--bg1),var(--bg2) 55%,var(--bg3)) fixed;overflow-x:clip;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
@@ -35,9 +35,10 @@ button{cursor:pointer}
 <body>
 
 <style>
-header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 2px 16px}
-header.top h1{font-size:clamp(32px,8vw,42px);letter-spacing:-.01em}
-header.top p{margin:4px 0 0;color:var(--ink2);font-size:15px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 2px 14px}
+header.top h1{font-size:clamp(28px,7.4vw,40px);letter-spacing:-.01em}
+.sub{margin:-8px 2px 16px;color:var(--ink2);font-size:15px}
+@media (max-width:360px){header.top{flex-wrap:nowrap;gap:8px}header.top h1{font-size:24px;white-space:nowrap}.yearsel{padding:8px 30px 8px 12px;font-size:15px;background-position:right 10px center}}
 .yearsel{appearance:none;background:var(--glass2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23F0F2E8' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;border:1px solid var(--line);border-radius:999px;padding:10px 38px 10px 16px;font-size:16px;font-weight:600;min-height:44px}
 .yearsel option{background:var(--bg2)}
 .note{margin:0 0 14px;padding:12px 14px;border-radius:16px;background:rgba(242,184,75,.12);border:1px solid rgba(242,184,75,.3);font-size:14.5px}
@@ -45,9 +46,10 @@ header.top p{margin:4px 0 0;color:var(--ink2);font-size:15px}
 </style>
 <div class="wrap">
 <header class="top">
-  <div><h1>My Root record</h1><p id="sub">Your own games, results and factions</p></div>
+  <h1>My Root record</h1>
   <select class="yearsel" id="year" aria-label="Year"></select>
 </header>
+<p class="sub" id="sub">Your own games, results and factions</p>
 <div id="note"></div>
 
 <style>
@@ -59,7 +61,8 @@ header.top p{margin:4px 0 0;color:var(--ink2);font-size:15px}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
 .kpis div{background:var(--glass);border-radius:14px;padding:10px 12px}
 .kpis b{display:block;font:600 24px/1.1 var(--serif)}
-.kpis small{color:var(--ink3);font-size:12.5px}
+.kpis small{display:block;color:var(--ink3);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:360px){.kpis{gap:8px}.kpis div{padding:9px 8px}.kpis small{font-size:11.5px}}
 .formrow{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap;font-size:14px;color:var(--ink2)}
 .dots{display:flex;gap:5px;flex-wrap:wrap}
 .dots i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 var(--sans);font-style:normal;background:var(--glass2);color:var(--ink2)}
@@ -73,17 +76,24 @@ header.top p{margin:4px 0 0;color:var(--ink2);font-size:15px}
 .tile{padding:14px;display:flex;gap:12px;align-items:center}
 .tile small{display:block;color:var(--ink3);font-size:12.5px}
 .tile b{display:block;font:600 18px/1.15 var(--serif)}
-.tile em{font-style:normal;color:var(--ink2);font-size:13px}
+.tile em{display:block;font-style:normal;color:var(--ink2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 a.tile,a.row{color:inherit;text-decoration:none}
 .recapcard{display:flex;align-items:center;gap:14px;width:100%;margin-top:10px;padding:16px;text-align:left;background:linear-gradient(135deg,rgba(242,184,75,.2),rgba(240,242,232,.05) 70%)}
 .recapcard .rc-ic{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;background:var(--gold);color:var(--gold-ink)}
 .recapcard .rc-ic svg{width:24px;height:24px}
 .recapcard b{display:block;font:600 20px/1.15 var(--serif)}
 .recapcard span{color:var(--ink2);font-size:14px}
-.litem{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;background:var(--glass);border:1px solid rgba(167,201,122,.35);border-radius:18px;overflow:hidden}
-.lmain{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border:0;background:none;text-align:left}
+.litem{display:grid;background:var(--glass);border:1px solid rgba(167,201,122,.35);border-radius:18px;overflow:hidden}
+.lmain{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px 10px;border:0;background:none;text-align:left}
 .lmain .pill{display:grid;place-items:center;min-width:52px;min-height:44px;padding:0 8px;border-radius:14px;background:rgba(167,201,122,.2);color:var(--moss);font-weight:700;font-size:13.5px;white-space:nowrap}
-.lres{border:0;border-left:1px solid var(--line);background:rgba(242,184,75,.14);color:var(--gold);font-weight:700;font-size:14.5px;padding:0 14px;min-width:92px}
+.lres{border:0;border-top:1px solid var(--line);background:rgba(242,184,75,.12);color:var(--gold);font-weight:700;font-size:15px;min-height:46px}
+.lmain .pill.su{background:rgba(242,184,75,.16);color:var(--gold)}
+.strips{display:grid;gap:8px;margin:0 0 14px}
+.strip{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;background:var(--glass);border:1px solid rgba(167,201,122,.35);border-radius:16px;overflow:hidden}
+.strip .lmain{display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:52px}
+.strip .lmain .pill{min-width:0;min-height:32px;padding:0 10px;border-radius:10px;font-size:13px}
+.strip .stext{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip .lres{border-top:0;border-left:1px solid var(--line);min-height:52px;padding:0 14px;font-size:14.5px}
 .empty{text-align:center;padding:34px 20px}
 .empty h2{font-size:26px;margin-bottom:6px}
 .empty p{color:var(--ink2);margin:0 auto;max-width:34ch}
@@ -105,6 +115,17 @@ a.tile,a.row{color:inherit;text-decoration:none}
 .gmeta{color:var(--ink3);font-size:13.5px}
 .gright{text-align:right;font-size:13.5px;color:var(--ink2)}
 .gright b{display:block;font:600 20px/1.1 var(--serif);color:var(--ink)}
+.xchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.xchips>span{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 3px;border-radius:999px;background:var(--glass2);font-size:12.5px;color:var(--ink2)}
+.xchips .tok{--s:20px}
+.month{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:14px 4px 2px;font-size:20px}
+.month:first-child{margin-top:4px}
+.month small{font:500 13px var(--sans);color:var(--ink3)}
+.filters.more,.quick.more{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+.quick{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin:12px -2px 0;scrollbar-width:none}
+.quick::-webkit-scrollbar,.filters::-webkit-scrollbar{display:none}
+.quick a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;background:var(--glass2);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.sec{scroll-margin-top:12px}
 </style>
 <section id="v-games" aria-label="Games" hidden></section>
 
@@ -119,6 +140,9 @@ a.tile,a.row{color:inherit;text-decoration:none}
 .bar{height:6px;border-radius:3px;background:var(--glass2);margin-top:6px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px;background:var(--gold)}
 .bar i.m{background:var(--moss)}
+.row.few .bar i{background:rgba(240,242,232,.32)}
+.row.few .num,.row.few .nm{color:var(--ink3)}
+.row.few .tok{opacity:.6}
 .cols{display:flex;align-items:flex-end;gap:6px;height:130px;padding:14px 14px 0}
 .cols div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
 .cols span{width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:var(--glass2);display:flex;flex-direction:column-reverse;overflow:hidden}
@@ -162,9 +186,13 @@ a.tile,a.row{color:inherit;text-decoration:none}
 .goal .gv{font:600 17px/1.1 var(--serif);white-space:nowrap}
 .goal.done .gv{color:var(--gold)}
 .goal .set{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
-.goal .set .off{opacity:.25}
+.goal .set .off{opacity:.32}
 .goal .set .ch{font-size:12.5px;padding:3px 9px;border-radius:999px;background:var(--glass2)}
 .goal .set .ch.got{background:rgba(242,184,75,.22);color:var(--ink)}
+details.goal summary{list-style:none;cursor:pointer}
+details.goal summary::-webkit-details-marker{display:none}
+.goal .gv svg{width:16px;height:16px;margin-left:4px;vertical-align:-2px;color:var(--ink3);transition:transform .15s}
+details.goal[open] .gv svg{transform:rotate(180deg)}
 </style>
 <section id="v-stats" aria-label="Stats" hidden></section>
 <section id="v-faction" aria-label="Faction" hidden></section>
@@ -196,11 +224,12 @@ nav.tabs button{background:var(--gold);color:var(--gold-ink)}
 .fld select option{background:var(--bg2)}
 .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:6px}
 .seg.wide{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+#seg-status{grid-template-columns:repeat(3,minmax(0,1fr))}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}
 .seg label{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:6px 8px;border-radius:13px;border:1px solid var(--line);background:var(--glass);font-weight:600;font-size:15px;text-align:center;cursor:pointer}
 .seg input:checked+label{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
 .seg input:focus-visible+label{outline:2px solid var(--gold);outline-offset:2px}
-.seg input:disabled+label{opacity:.35;cursor:default}
+.seg input:disabled+label{opacity:.42;cursor:default}
 .seg label .tok{--s:22px}
 .seg.picks label{justify-content:flex-start;text-align:left;padding:6px 10px}
 .seg.hire{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -208,6 +237,15 @@ nav.tabs button{background:var(--gold);color:var(--gold-ink)}
 .seg.hire .hh{font-size:12.5px;font-weight:700;color:var(--ink3);padding:0 4px}
 .seg.hire label .tok.dm{opacity:.72}
 .fld legend small.over{color:#F6BAA4}
+.seg.facs{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
+.seg.facs label{flex-direction:column;gap:4px;min-height:64px;padding:8px 4px;font-size:13px;font-weight:600}
+.seg.facs label .tok{--s:26px}
+details.fold{border:1px solid var(--line);border-radius:16px;padding:0 12px;background:rgba(240,242,232,.03)}
+details.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;cursor:pointer;font-size:14px;font-weight:600;color:var(--ink2)}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary small{font-weight:500;color:var(--ink3);text-align:right}
+details.fold>summary::after{content:"";width:9px;height:9px;flex:none;border-right:2px solid var(--ink3);border-bottom:2px solid var(--ink3);transform:rotate(45deg) translateY(-3px);transition:transform .15s}
+details.fold[open]>summary::after{transform:rotate(-135deg) translateX(-2px)}
 .grow{display:grid;grid-template-columns:auto minmax(0,1fr) 84px;gap:12px;align-items:center;padding:11px 0}
 .grow+.grow{border-top:1px solid var(--line)}
 .grow input[type=checkbox]{width:24px;height:24px;accent-color:var(--gold);margin:0}
@@ -271,12 +309,14 @@ nav.tabs button{background:var(--gold);color:var(--gold-ink)}
     <fieldset class="fld"><legend>Players in the game</legend><div class="seg" id="seg-players"></div></fieldset>
     <fieldset class="fld" id="fld-place"><legend>Where you finished</legend><div class="seg" id="seg-place"></div></fieldset>
     <fieldset class="fld" id="fld-win"><legend>How you won</legend><div class="seg wide" id="seg-win"></div></fieldset>
-    <div class="fld"><label for="f-faction">Your faction</label><select id="f-faction" required></select></div>
+    <fieldset class="fld"><legend>Your faction <small id="fac-later" hidden>Pick it once the draft is done</small></legend><div class="seg facs" id="seg-faction"></div></fieldset>
     <div class="fld" id="fld-vb" hidden><label for="f-vb">Vagabond character</label><select id="f-vb"></select></div>
     <fieldset class="fld"><legend>Map</legend><div class="seg wide" id="seg-map"></div></fieldset>
     <fieldset class="fld"><legend>Card deck</legend><div class="seg wide" id="seg-deck"></div></fieldset>
-    <fieldset class="fld"><legend>Landmarks</legend><div class="seg wide picks" id="seg-landmarks"></div></fieldset>
-    <fieldset class="fld"><legend>Hirelings <small id="hire-n"></small></legend><div class="seg picks hire" id="seg-hirelings"></div></fieldset>
+    <details class="fld fold" id="fld-setup"><summary><span>Landmarks and hirelings</span><small id="setup-sum"></small></summary>
+      <fieldset class="fld"><legend>Landmarks</legend><div class="seg wide picks" id="seg-landmarks"></div></fieldset>
+      <fieldset class="fld" style="margin-bottom:4px"><legend>Hirelings <small id="hire-n"></small></legend><div class="seg picks hire" id="seg-hirelings"></div></fieldset>
+    </details>
     <div class="fld"><label for="f-notes">Notes</label><input type="text" id="f-notes" maxlength="200" placeholder="Anything worth remembering"></div>
     <p class="err" id="f-err" role="alert"></p>
     <div class="acts">
@@ -365,6 +405,8 @@ const fmtDate = iso => { const [y, m, d] = iso.split('-').map(Number); return `$
 const facLabel = g => (g.faction === 'Vagabond' && g.vb ? `Vagabond (${g.vb})` : g.faction);
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const facHref = name => `#faction/${encodeURIComponent(name)}`;
+// Card decks in short, for lists.
+const deckShort = d => ({ 'Exiles and Partisans': 'E&P', 'Squires and Disciples': 'S&D' }[d] || d || '');
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const state = { games: [], goals: {}, ready: false, slow: false, error: null, year: null, view: 'home', fac: '', from: 'stats', scroll: {}, filter: { faction: '', map: '', result: '' }, editing: null, finishing: false };
@@ -395,13 +437,14 @@ function clean(id, d) {
   const date = isDate(d.date) ? d.date : null;
   const players = int(d.players, 2, 6) || 4;
   // A game still being played has no place yet; its date is the day it started.
-  const live = d.live === true;
+  // A game being set up (the advanced-setup draft) is one still being played with no faction yet needed; its date is when setup began.
+  const live = d.live === true, setup = live && d.setup === true;
   const place = live ? null : Math.min(int(d.place, 1, 6) || players, players);
   if (!date) return null;
   return {
-    id, date, players, place, live, started: !live && isDate(d.started) && d.started <= date ? d.started : '',
+    id, date, players, place, live, setup, started: !live && isDate(d.started) && d.started <= date ? d.started : '',
     win: place === 1 ? (WINS.some(w => w[0] === d.win) ? d.win : 'points') : '',
-    faction: typeof d.faction === 'string' && d.faction ? d.faction.slice(0, 60) : 'Unknown',
+    faction: typeof d.faction === 'string' && d.faction ? d.faction.slice(0, 60) : setup ? '' : 'Unknown',
     vb: VAGABONDS.includes(d.vb) ? d.vb : '', map: typeof d.map === 'string' ? d.map.slice(0, 30) : '', deck: typeof d.deck === 'string' ? d.deck.slice(0, 40) : '',
     score: live || d.score === null || d.score === '' || d.score === undefined ? null : int(d.score, 0, 99), notes: typeof d.notes === 'string' ? d.notes.slice(0, 200) : '',
     added: typeof d.added === 'string' ? d.added : '',
@@ -469,8 +512,11 @@ function goalStatus(year, games = state.games) {
 const goalIcon = '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>';
 const tick = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
 function goalRow(x) {
-  const set = x.all ? `<div class="set">${x.all.map(a => (x.G.tok ? `<span class="${x.have.has(a) ? '' : 'off'}" title="${esc(a)}">${x.G.tok(a)}</span>` : `<span class="ch${x.have.has(a) ? ' got' : ''}">${esc(a)}</span>`)).join('')}</div>` : '';
-  return `<div class="goal${x.done ? ' done' : ''}"><div class="gh"><span class="gt">${x.done ? svg(tick, 2.6) : ''}${esc(x.G.text(x.n))}</span><span class="gv">${x.v} of ${x.n}</span></div><div class="bar"><i style="width:${Math.min(100, (100 * x.v) / x.n)}%"></i></div>${set}</div>`;
+  const head = `<div class="gh"><span class="gt">${x.done ? svg(tick, 2.6) : ''}${esc(x.G.text(x.n))}</span><span class="gv">${x.v} of ${x.n}${x.all ? svg('<path d="M6 9l6 6 6-6"/>', 2.2) : ''}</span></div><div class="bar"><i style="width:${Math.min(100, (100 * x.v) / x.n)}%"></i></div>`;
+  if (!x.all) return `<div class="goal${x.done ? ' done' : ''}">${head}</div>`;
+  // Goals with a list (factions, characters, maps) show which are done when tapped.
+  const set = `<div class="set">${x.all.map(a => (x.G.tok ? `<span class="${x.have.has(a) ? '' : 'off'}" title="${esc(a)}">${x.G.tok(a)}</span>` : `<span class="ch${x.have.has(a) ? ' got' : ''}">${esc(a)}</span>`)).join('')}</div>`;
+  return `<details class="goal${x.done ? ' done' : ''}"><summary>${head}</summary>${set}</details>`;
 }
 // Goals on Home: the year being looked at, or this year when looking at all time.
 function goalsCard() {
@@ -510,12 +556,12 @@ let chartWatch = null;
 function scoreChart(id, list) {
   const pts = list.filter(g => g.score != null);
   if (pts.length < 2) return '<div class="card empty" style="padding:18px"><p>The chart starts once two games have scores.</p></div>';
-  let sum = 0;
-  const d = pts.map((g, i) => ((sum += g.score), { g, s: g.score, avg: sum / (i + 1) }));
+  // The line: the average of the last 10 scored games (or of all so far, for the first nine), so it follows your form.
+  const d = pts.map((g, i) => { const w = pts.slice(Math.max(0, i - 9), i + 1); return { g, s: g.score, avg: w.reduce((a, x) => a + x.score, 0) / w.length, of: w.length }; });
   charts.set(id, d);
   const last = d[d.length - 1];
-  return `<div class="card schart" data-chart="${id}"><div class="plot" tabindex="0" role="img" aria-label="${esc(`Scores in ${pts.length} games, ${fmtDate(pts[0].date)} to ${fmtDate(last.g.date)}. Running average ${one(last.avg)}. Use the arrow keys to go through them.`)}"></div><p class="cap" aria-live="polite"></p></div>
-    <p class="hint">Dots are your scores, gold when you won; the line is your running average. Tap a dot for the game.</p>`;
+  return `<div class="card schart" data-chart="${id}"><div class="plot" tabindex="0" role="img" aria-label="${esc(`Scores in ${pts.length} games, ${fmtDate(pts[0].date)} to ${fmtDate(last.g.date)}. Average of the last ${last.of} ${one(last.avg)}. Use the arrow keys to go through them.`)}"></div><p class="cap" aria-live="polite"></p></div>
+    <p class="hint">Dots are your scores, gold when you won; the line is the average of your last 10. Tap a dot for the game.</p>`;
 }
 const CH = { H: 170, L: 28, R: 10, T: 10, B: 22 };
 function drawChart(el, pick) {
@@ -531,8 +577,10 @@ function drawChart(el, pick) {
   const dots = d.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.s).toFixed(1)}" r="${i === sel ? r + 2.5 : r}" fill="${p.g.place === 1 ? '#F2B84B' : 'rgba(240,242,232,.55)'}"${i === sel ? ' stroke="#F0F2E8" stroke-width="2"' : ''}/>`).join('');
   plot.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${grid}<line x1="${x(sel).toFixed(1)}" x2="${x(sel).toFixed(1)}" y1="${T}" y2="${H - B}" stroke="rgba(240,242,232,.18)"/><path d="${line}" fill="none" stroke="#A7C97A" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>${dots}<text x="${L}" y="${H - 5}">${esc(fmtDate(d[0].g.date))}</text><text x="${W - R}" y="${H - 5}" text-anchor="end">${esc(fmtDate(d[d.length - 1].g.date))}</text></svg>`;
   const p = d[sel];
-  el.querySelector('.cap').textContent = `${fmtDate(p.g.date)}: ${p.s} points as ${fac(p.g.faction).short}, ${ord(p.g.place)} of ${p.g.players}. Running average ${one(p.avg)}.`;
+  el.querySelector('.cap').textContent = `${fmtDate(p.g.date)}: ${p.s} points as ${fac(p.g.faction).short}, ${ord(p.g.place)} of ${p.g.players}. Average of the last ${p.of}: ${one(p.avg)}.`;
 }
+const fadeEdge = el => el.classList.toggle('more', el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+document.addEventListener('scroll', e => { if (e.target.classList && e.target.matches('.filters,.quick')) fadeEdge(e.target); }, true);
 function drawCharts() {
   if (chartWatch) chartWatch.disconnect();
   chartWatch = window.ResizeObserver ? new ResizeObserver(es => es.forEach(e => drawChart(e.target))) : null;
@@ -548,25 +596,50 @@ function pickAt(e) {
 /* ---------- Pieces ---------- */
 const dots = list => `<span class="dots" role="img" aria-label="Last ${list.length}: ${list.map(g => ord(g.place)).join(', ')}">${list.map(g => `<i class="${g.place === 1 ? 'w' : g.place === 2 ? 'p2' : ''}">${g.place}</i>`).join('')}</span>`;
 const streakText = s => (!s.n ? '' : s.cur.win ? (s.cur.n > 1 ? `On a ${s.cur.n}-game winning streak` : 'Won your last game') : `${plural(s.cur.n, 'game')} since your last win`);
-function gameItem(g) {
+// One game in a list. opts.extras adds its landmarks and hirelings; opts.noFaction leaves the faction out (on its own page).
+function gameItem(g, opts = {}) {
   const took = g.started ? daysBetween(g.started, g.date) : null;
-  const meta = [g.map, g.deck && `${g.deck} deck`, `${g.players} players`, took ? `over ${plural(took + 1, 'day')}` : ''].filter(Boolean).join(', ');
+  const how = g.place === 1 ? `${WINS.find(w => w[0] === g.win)[1]} win` : '';
+  const meta = [opts.noFaction ? '' : how, g.map, deckShort(g.deck), `${g.players} players`, took ? plural(took + 1, 'day') : ''].filter(Boolean).join(', ');
+  const title = opts.noFaction ? `${g.place === 1 ? how : `${ord(g.place)} of ${g.players}`}${g.vb ? `, as ${g.vb}` : ''}` : '';
   return `<button type="button" class="gitem${g.place === 1 ? ' won' : ''}" data-act="edit" data-id="${esc(g.id)}" aria-label="${esc(`${ord(g.place)} of ${g.players} as ${facLabel(g)}, ${fmtDate(g.date)}. Edit`)}">
     <span class="place">${g.place}<small>${g.place === 1 ? 'Won' : `of ${g.players}`}</small></span>
-    <span class="gmain"><span class="gfac">${ftok(g.faction, 's')}${esc(facLabel(g))}</span><span class="gmeta">${esc(g.place === 1 ? `${WINS.find(w => w[0] === g.win)[1]} win${meta ? ', ' : ''}${meta}` : meta)}</span>${extras(g)}${g.notes ? `<span class="gmeta">${esc(g.notes)}</span>` : ''}</span>
+    <span class="gmain">${opts.noFaction ? `<span class="gfac">${esc(title)}</span>` : `<span class="gfac">${ftok(g.faction, 's')}${esc(facLabel(g))}</span>`}<span class="gmeta">${esc(meta)}</span>${opts.extras ? extras(g) : ''}${g.notes ? `<span class="gmeta">${esc(g.notes)}</span>` : ''}</span>
     <span class="gright">${g.score != null ? `<b>${g.score}</b>` : ''}${esc(fmtDate(g.date))}</span></button>`;
 }
-const statRow = (tok, name, x, extra = '', href = '') => { const inner = `${tok}<div><div class="nm">${esc(name)}</div><div class="meta">${plural(x.w, 'win')} from ${plural(x.n, 'game')}, average finish ${one(x.avg)}${extra}</div><div class="bar"><i style="width:${pct(x.w, x.n)}%"></i></div></div><div class="num">${pct(x.w, x.n)}%<small>won</small></div>`; return href ? `<a class="row" href="${href}">${inner}</a>` : `<div class="row">${inner}</div>`; };
-const extras = g => (g.landmarks.length || g.hirelings.length ? `<span class="gmeta">${esc([g.landmarks.length ? `Landmarks: ${g.landmarks.join(', ')}` : '', g.hirelings.length ? `Hirelings: ${g.hirelings.join(', ')}` : ''].filter(Boolean).join('. '))}</span>` : '');
+// A row of results: games and average finish, a win-rate bar, and the win rate with the wins under it.
+// Fewer than 3 games is faded: a win rate from one or two games says little.
+const statRow = (tok, name, x, extra = '', href = '') => {
+  const cls = `row${x.n < 3 ? ' few' : ''}`;
+  const inner = `${tok}<div><div class="nm">${esc(name)}</div><div class="meta">${plural(x.n, 'game')}, average finish ${one(x.avg)}</div>${extra ? `<div class="meta">${esc(extra)}</div>` : ''}<div class="bar"><i style="width:${pct(x.w, x.n)}%"></i></div></div><div class="num">${pct(x.w, x.n)}%<small>${plural(x.w, 'win')}</small></div>`;
+  return href ? `<a class="${cls}" href="${href}">${inner}</a>` : `<div class="${cls}">${inner}</div>`;
+};
+// How you win: a row for each way, as "Won on points  13".
+const winRows = wins => wins.map(([l, c]) => `<div class="kv"><span>${l === 'Points' ? 'Won on points' : l === 'Dominance' ? 'Won by dominance' : 'Won in a coalition'}</span><span class="val">${plural(c, 'game')}</span></div>`).join('');
+// A card of rows, with a note when some are faded.
+const rowsCard = (items, row) => `<div class="card rows">${items.map(row).join('')}</div>`;
+// Said once a page, near the top, when the page has faded rows.
+const fadedNote = '<p class="hint fadednote">Faded rows are from fewer than 3 games, so take them lightly.</p>';
+const extras = g => (g.landmarks.length || g.hirelings.length ? `<span class="xchips">${g.landmarks.map(l => `<span>${ltok(l, 's')}${esc(l)}</span>`).join('')}${g.hirelings.map(h => `<span>${htok(h, 's')}${esc(h)}</span>`).join('')}</span>` : '');
 // A game still being played: tap it to edit, or add the result once it's over.
+const dayOf = g => Math.max(1, daysBetween(g.date, todayISO()) + 1);
+const liveAct = g => (g.setup ? ['start', 'Pick faction'] : ['finish', 'Add result']);
 function liveItem(g) {
-  const day = Math.max(1, daysBetween(g.date, todayISO()) + 1);
-  const meta = [g.map, g.deck && `${g.deck} deck`, `${g.players} players`].filter(Boolean).join(', ');
-  return `<div class="litem"><button type="button" class="lmain" data-act="edit" data-id="${esc(g.id)}" aria-label="${esc(`${facLabel(g)}, started ${fmtDate(g.date)}. Edit`)}"><span class="pill">Day ${day}</span>
-    <span class="gmain"><span class="gfac">${ftok(g.faction, 's')}${esc(facLabel(g))}</span><span class="gmeta">${esc(meta)}</span>${extras(g)}</span></button>
-    <button type="button" class="lres" data-act="finish" data-id="${esc(g.id)}">Add result</button></div>`;
+  const meta = [g.map, deckShort(g.deck), `${g.players} players`, g.setup && (g.landmarks.length || g.hirelings.length) ? [plural(g.landmarks.length, 'landmark'), plural(g.hirelings.length, 'hireling')].join(', ') : ''].filter(Boolean).join(', ');
+  const [act, label] = liveAct(g);
+  const name = g.setup ? (g.faction ? facLabel(g) : 'Faction not picked yet') : facLabel(g);
+  return `<div class="litem"><button type="button" class="lmain" data-act="edit" data-id="${esc(g.id)}" aria-label="${esc(`${g.setup ? 'Game being set up' : facLabel(g)}, ${g.setup ? 'setup began' : 'started'} ${fmtDate(g.date)}. Edit`)}"><span class="pill${g.setup ? ' su' : ''}">${g.setup ? 'Setup' : `Day ${dayOf(g)}`}</span>
+    <span class="gmain"><span class="gfac">${g.faction ? ftok(g.faction, 's') : ''}${esc(name)}</span><span class="gmeta">${esc(meta)}</span></span></button>
+    <button type="button" class="lres" data-act="${act}" data-id="${esc(g.id)}">${label}</button></div>`;
 }
-const liveSection = () => { const l = liveGames(); return l.length ? `<section class="sec" style="margin:0 0 24px"><h2>In progress</h2><p class="hint">Add your result when ${l.length === 1 ? 'it finishes' : 'each one finishes'}. Until then ${l.length === 1 ? "it's" : "they're"} left out of your stats.</p><div class="glist">${l.map(liveItem).join('')}</div></section>` : ''; };
+// On Home, games in progress are one line each, above your record.
+function liveStrip(g) {
+  const [act, label] = liveAct(g);
+  const text = g.setup ? ['Setting up', g.map].filter(Boolean).join(', ') : [fac(g.faction).short, g.map].filter(Boolean).join(', ');
+  return `<div class="strip"><button type="button" class="lmain" data-act="edit" data-id="${esc(g.id)}" aria-label="${esc(`${g.setup ? 'Game being set up' : facLabel(g)}. Edit`)}"><span class="pill${g.setup ? ' su' : ''}">${g.setup ? 'Setup' : `Day ${dayOf(g)}`}</span>${g.faction ? ftok(g.faction, 's') : ''}<span class="stext">${esc(text)}</span></button><button type="button" class="lres" data-act="${act}" data-id="${esc(g.id)}">${label}</button></div>`;
+}
+const liveSection = () => { const l = liveGames(); return l.length ? `<section class="sec" style="margin:0 0 24px"><h2>In progress</h2><p class="hint">Games being set up or played. They join your stats once they have a result.</p><div class="glist">${l.map(liveItem).join('')}</div></section>` : ''; };
+const liveStrips = () => { const l = liveGames(); return l.length ? `<div class="strips" role="group" aria-label="In progress">${l.map(liveStrip).join('')}</div>` : ''; };
 const recapIcon = '<path d="M4 6.5h16M4 6.5v12.5h16V6.5M8 3v4M16 3v4"/><path d="M8.5 15.5l2-2.5 2 1.5 3-4"/>';
 // The year a recap is for: the year being looked at, or the latest year with games when looking at all time.
 const recapYear = () => { const ys = [...new Set(finished().map(yearOf))].sort((a, b) => b - a); const y = state.year === 'all' ? ys[0] : state.year; return y && finished().filter(g => yearOf(g) === y).length >= 3 ? y : null; };
@@ -580,32 +653,46 @@ function emptyState() {
 
 /* ---------- Views ---------- */
 function renderHome() {
-  const list = inView(), live = liveSection();
+  const list = inView(), live = liveStrips();
   if (!list.length) return live + emptyState() + (state.ready && !state.error ? goalsCard() : '');
   const s = summary(list);
   const facs = group(list, g => g.faction), maps = group(list, g => g.map);
   const best = facs.filter(f => f.n >= 3).sort((a, b) => b.w / b.n - a.w / a.n || a.avg - b.avg)[0] || facs[0];
   const fav = facs[0], bestMap = maps.filter(m => m.n >= 2).sort((a, b) => b.w / b.n - a.w / a.n || a.avg - b.avg)[0] || maps[0];
   const last = list[list.length - 1];
-  const tile = (tok, label, name, line, href) => (href ? `<a class="card tile" href="${href}">` : '<div class="card tile">') + `${tok}<div><small>${label}</small><b>${esc(name)}</b><em>${line}</em></div>` + (href ? '</a>' : '</div>');
+  const tile = (tok, label, name, [l1, l2], href) => (href ? `<a class="card tile" href="${href}">` : '<div class="card tile">') + `${tok}<div><small>${label}</small><b>${esc(name)}</b><em>${esc(l1)}</em><em>${esc(l2)}</em></div>` + (href ? '</a>' : '</div>');
   const ry = typeof state.year === 'number' ? recapYear() : null, ongoing = ry === new Date().getFullYear();
   return live + `<div class="card hero">
       <div class="big"><b>${s.w}</b><span>${s.w === 1 ? 'win' : 'wins'} from ${plural(s.n, 'game')} in ${esc(periodName())}</span></div>
-      <div class="kpis"><div><b>${s.rate}%</b><small>Win rate</small></div><div><b>${one(s.avg)}</b><small>Average finish</small></div><div><b>${s.avgScore != null ? one(s.avgScore) : '–'}</b><small>Average score</small></div></div>
+      <div class="kpis"><div><b>${s.rate}%</b><small>Win rate</small></div><div><b>${one(s.avg)}</b><small>Avg finish</small></div><div><b>${s.avgScore != null ? one(s.avgScore) : '–'}</b><small>Avg score</small></div></div>
       <div class="formrow">${dots(s.form)}<span>${esc(streakText(s))}</span></div>
       <button type="button" class="logbtn" data-act="new">${svg('<path d="M12 5v14M5 12h14"/>', 2.4)}Log a game</button>
     </div>
     ${goalsCard()}
-    <section class="sec"><h2>Last game</h2><div class="glist" style="margin-top:10px">${gameItem(last)}</div></section>
+    <section class="sec"><h2>Last game</h2><div class="glist" style="margin-top:10px">${gameItem(last, { extras: true })}</div></section>
     <section class="sec"><h2>At a glance</h2><div class="tiles">
-      ${best ? tile(ftok(best.k, 'l'), best.n >= 3 ? 'Best faction' : 'Most played', fac(best.k).short, `${pct(best.w, best.n)}% won, ${plural(best.n, 'game')}`, facHref(best.k)) : ''}
-      ${fav && fav !== best ? tile(ftok(fav.k, 'l'), 'Most played', fac(fav.k).short, `${plural(fav.n, 'game')}, ${plural(fav.w, 'win')}`, facHref(fav.k)) : ''}
-      ${bestMap ? tile(mtok(bestMap.k, 'l'), bestMap.n >= 2 ? 'Best map' : 'Map', bestMap.k, `${pct(bestMap.w, bestMap.n)}% won, ${plural(bestMap.n, 'game')}`) : ''}
-      ${s.top ? tile(`<span class="tok l" style="--c:#8A6A1E">${s.top.score}</span>`, 'Highest score', `${s.top.score} points`, `${esc(fac(s.top.faction).short)}, ${esc(fmtDate(s.top.date))}`) : ''}
+      ${best ? tile(ftok(best.k, 'l'), best.n >= 3 ? 'Best faction' : 'Most played', fac(best.k).short, [`${pct(best.w, best.n)}% won`, plural(best.n, 'game')], facHref(best.k)) : ''}
+      ${fav && fav !== best ? tile(ftok(fav.k, 'l'), 'Most played', fac(fav.k).short, [plural(fav.n, 'game'), plural(fav.w, 'win')], facHref(fav.k)) : ''}
+      ${bestMap ? tile(mtok(bestMap.k, 'l'), bestMap.n >= 2 ? 'Best map' : 'Map', bestMap.k, [`${pct(bestMap.w, bestMap.n)}% won`, plural(bestMap.n, 'game')]) : ''}
+      ${s.top ? tile(`<span class="tok l" style="--c:#8A6A1E">${s.top.score}</span>`, 'Highest score', `${s.top.score} points`, [fac(s.top.faction).short, fmtDate(s.top.date)]) : ''}
     </div></section>
     ${ry ? `<button type="button" class="card recapcard" data-act="recap" data-y="${ry}"><span class="rc-ic">${svg(recapIcon, 2)}</span><span><b>Your ${ry} ${ongoing ? 'so far' : 'in Root'}</b><span>Swipe through your year</span></span></button>` : ''}`;
 }
 
+// Games newest first, under a heading for each month.
+function byMonth(list) {
+  let out = '', cur = '';
+  list.forEach((g, i) => {
+    const key = g.date.slice(0, 7);
+    if (key !== cur) {
+      cur = key;
+      const gs = list.filter(x => x.date.slice(0, 7) === key), w = gs.filter(x => x.place === 1).length;
+      out += `<h3 class="month">${MONTHS[Number(key.slice(5)) - 1]}${state.year === 'all' || Number(key.slice(0, 4)) !== state.year ? ` ${key.slice(0, 4)}` : ''}<small>${plural(gs.length, 'game')}, ${plural(w, 'win')}</small></h3>`;
+    }
+    out += gameItem(g);
+  });
+  return out;
+}
 function renderGames() {
   const all = inView();
   if (!all.length) return `<header style="margin:0 2px 12px"><h2 style="font-size:28px">Games</h2></header>` + liveSection() + emptyState();
@@ -619,7 +706,7 @@ function renderGames() {
       <select id="flt-map" aria-label="Map">${opt('', 'All maps', f.map)}${maps.map(x => opt(x, x, f.map)).join('')}</select>
       <select id="flt-result" aria-label="Result">${opt('', 'Wins and losses', f.result)}${opt('won', 'Wins', f.result)}${opt('lost', 'Not won', f.result)}</select>
     </div>
-    <div class="glist" id="gamelist">${list.length ? list.map(gameItem).join('') : '<div class="card empty"><p>No games match those filters.</p></div>'}</div>`;
+    <div class="glist" id="gamelist">${list.length ? byMonth(list) : '<div class="card empty"><p>No games match those filters.</p></div>'}</div>`;
 }
 
 function renderStats() {
@@ -642,26 +729,30 @@ function renderStats() {
   const noWin = facs.filter(x => !x.w);
   const range = r => (r.n ? `${fmtDate(r.from.date)} to ${fmtDate(r.to.date)}` : '');
   const lens = list.filter(g => g.started).map(g => daysBetween(g.started, g.date) + 1), ry = recapYear();
+  const jumps = [['finish', 'Finish'], ['scores', 'Scores'], ['factions', 'Factions'], vbs.length && ['chars', 'Characters'], maps.length && ['maps', 'Maps'], decks.length && ['decks', 'Decks'],
+    lms.length && ['landmarks', 'Landmarks'], hrs.length && ['hirelings', 'Hirelings'], ['sizes', 'Game size'], ['time', state.year === 'all' ? 'Years' : 'Months'], ['records', 'Records'], ['backup', 'Backup']].filter(Boolean);
   return `<header class="sechead"><div><h2>Stats</h2><p class="hint" style="margin:4px 0 0">${plural(s.n, 'game')} in ${esc(periodName())}.</p></div>${ry ? `<button type="button" class="recapbtn" data-act="recap" data-y="${ry}">${svg(recapIcon, 2)}${ry} recap</button>` : ''}</header>
-    <section class="sec" style="margin-top:14px"><h2>Where you finish</h2><p class="hint">Average finish ${one(s.avg)}, ${pct(places[0] + (places[1] || 0), s.n)}% in the top two.</p>
+    <nav class="quick" aria-label="Sections">${jumps.map(([id, l]) => `<a href="#stats" data-jump="${id}">${l}</a>`).join('')}</nav>
+    ${[facs, vbs, maps, decks, lms, hrs, sizes].some(xs => xs.some(x => x.n < 3)) ? fadedNote : ''}
+    <section class="sec" id="s-finish" style="margin-top:14px"><h2>Where you finish</h2><p class="hint">Average finish ${one(s.avg)}, ${pct(places[0] + (places[1] || 0), s.n)}% in the top two.</p>
       <div class="card cols" role="img" aria-label="${places.map((c, i) => `${ord(i + 1)}: ${c}`).join(', ')}">${places.map((c, i) => `<div><b>${c}</b><span style="height:${Math.max(4, (100 * c) / most)}%"><i style="height:${i === 0 ? 100 : 0}%"></i></span><small>${ord(i + 1)}</small></div>`).join('')}</div></section>
     <section class="sec" id="s-scores"><h2>Score over time</h2>${scoreChart('all', list)}</section>
-    <section class="sec"><h2>Factions</h2><p class="hint">Most played first. Tap one for more.</p><div class="card rows">${facs.map(x => statRow(ftok(x.k), fac(x.k).name, x, x.k === 'Vagabond' && vbs.length ? `. As ${vbs.slice(0, 3).map(v => `${v.k} ${v.n}`).join(', ')}` : '', facHref(x.k))).join('')}</div>
+    <section class="sec" id="s-factions"><h2>Factions</h2><p class="hint">Most played first. Tap one for more.</p>${rowsCard(facs, x => statRow(ftok(x.k), fac(x.k).name, x, x.k === 'Vagabond' && vbs.length ? `As ${vbs.slice(0, 3).map(v => `${v.k} ${v.n}`).join(', ')}` : '', facHref(x.k)))}
       ${noWin.length || notPlayed.length ? `<div class="card" style="margin-top:10px">${noWin.length ? `<p class="hint" style="margin:12px 14px 0">No win yet with</p><div class="chips">${noWin.map(x => `<span>${ftok(x.k, 's')}${esc(fac(x.k).short)}</span>`).join('')}</div>` : ''}${notPlayed.length ? `<p class="hint" style="margin:12px 14px 0">Not played${state.year === 'all' ? ' yet' : ` in ${state.year}`}</p><div class="chips">${notPlayed.map(f => `<span>${ftok(f.name, 's')}${esc(f.short)}</span>`).join('')}</div>` : ''}</div>` : ''}</section>
-    ${vbs.length ? `<section class="sec"><h2>Vagabond characters</h2><div class="card rows">${vbs.map(x => statRow(ftok('Vagabond'), x.k, x)).join('')}</div></section>` : ''}
-    ${maps.length ? `<section class="sec"><h2>Maps</h2><div class="card rows">${maps.map(x => statRow(mtok(x.k), x.k, x)).join('')}</div></section>` : ''}
-    ${decks.length ? `<section class="sec"><h2>Card decks</h2><div class="card rows">${decks.map(x => statRow(dtok(x.k), x.k, x)).join('')}</div></section>` : ''}
-    ${lms.length ? `<section class="sec"><h2>Landmarks</h2><p class="hint">How you did in games with each landmark on the map.</p><div class="card rows">${lms.map(x => statRow(ltok(x.k), x.k, x)).join('')}</div></section>` : ''}
-    ${hrs.length ? `<section class="sec"><h2>Hirelings</h2><p class="hint">How you did in games with each hireling in play.</p><div class="card rows">${hrs.map(x => { const sd = sideOf(x.k); return statRow(htok(x.k), x.k, x, sd ? `. ${sd.demoted ? `Demoted side of ${sd.card.name}` : 'Promoted'}` : ''); }).join('')}</div></section>` : ''}
-    <section class="sec"><h2>Player counts</h2><div class="card rows">${sizes.map(x => statRow(`<span class="tok round" style="--c:#56605A">${x.k}</span>`, `${x.k}-player games`, x)).join('')}</div></section>
-    <section class="sec"><h2>${state.year === 'all' ? 'Year by year' : 'Through the year'}</h2><p class="hint">Games each ${state.year === 'all' ? 'year' : 'month'}, with wins in gold.</p>
+    ${vbs.length ? `<section class="sec" id="s-chars"><h2>Vagabond characters</h2>${rowsCard(vbs, x => statRow(ftok('Vagabond'), x.k, x))}</section>` : ''}
+    ${maps.length ? `<section class="sec" id="s-maps"><h2>Maps</h2>${rowsCard(maps, x => statRow(mtok(x.k), x.k, x))}</section>` : ''}
+    ${decks.length ? `<section class="sec" id="s-decks"><h2>Card decks</h2>${rowsCard(decks, x => statRow(dtok(x.k), x.k, x))}</section>` : ''}
+    ${lms.length ? `<section class="sec" id="s-landmarks"><h2>Landmarks</h2><p class="hint">How you did in games with each landmark on the map.</p>${rowsCard(lms, x => statRow(ltok(x.k), x.k, x))}</section>` : ''}
+    ${hrs.length ? `<section class="sec" id="s-hirelings"><h2>Hirelings</h2><p class="hint">How you did in games with each hireling in play.</p>${rowsCard(hrs, x => { const sd = sideOf(x.k); return statRow(htok(x.k), x.k, x, sd ? (sd.demoted ? `Demoted side of ${sd.card.name}` : 'Promoted') : ''); })}</section>` : ''}
+    <section class="sec" id="s-sizes"><h2>Game size</h2>${rowsCard(sizes, x => statRow(`<span class="tok round" style="--c:#56605A">${x.k}</span>`, `${x.k}-player games`, x))}</section>
+    <section class="sec" id="s-time"><h2>${state.year === 'all' ? 'Year by year' : 'Through the year'}</h2><p class="hint">Games each ${state.year === 'all' ? 'year' : 'month'}, with wins in gold.</p>
       <div class="card cols" role="img" aria-label="${buckets.map(b => `${b[1]}: ${b[2].length} games, ${b[2].filter(g => g.place === 1).length} wins`).join('; ')}">${buckets.map(b => { const n = b[2].length, w = b[2].filter(g => g.place === 1).length; return `<div><b>${n || ''}</b><span style="height:${n ? Math.max(4, (100 * n) / peak) : 2}%"><i style="height:${n ? (100 * w) / n : 0}%"></i></span><small>${b[0]}</small></div>`; }).join('')}</div></section>
-    <section class="sec"><h2>Records</h2><div class="card rows">
+    <section class="sec" id="s-records"><h2>Records</h2><div class="card rows">
       <div class="kv"><span>Longest winning streak</span><span class="val">${s.bestWin.n ? `${plural(s.bestWin.n, 'win')}<br><small style="color:var(--ink3);font-weight:500">${esc(range(s.bestWin))}</small>` : 'No wins yet'}</span></div>
       <div class="kv"><span>Longest wait for a win</span><span class="val">${s.bestDry.n ? `${plural(s.bestDry.n, 'game')}<br><small style="color:var(--ink3);font-weight:500">${esc(range(s.bestDry))}</small>` : 'Never lost'}</span></div>
       <div class="kv"><span>Highest score</span><span class="val">${s.top ? `${s.top.score}, ${esc(fac(s.top.faction).short)}<br><small style="color:var(--ink3);font-weight:500">${esc(fmtDate(s.top.date))}</small>` : 'No scores yet'}</span></div>
       <div class="kv"><span>Average score</span><span class="val">${s.avgScore != null ? one(s.avgScore) : 'No scores yet'}</span></div>
-      ${wins.length ? `<div class="kv"><span>How you win</span><span class="val">${wins.map(([l, c]) => `${l} ${c}`).join(', ')}</span></div>` : ''}
+      ${winRows(wins)}
       ${lens.length ? `<div class="kv"><span>Average game length</span><span class="val">${plural(Math.round(lens.reduce((a, b) => a + b, 0) / lens.length * 10) / 10, 'day')}<br><small style="color:var(--ink3);font-weight:500">Longest ${plural(Math.max(...lens), 'day')}</small></span></div>` : ''}
     </div></section>
     ${backupSection()}`;
@@ -669,16 +760,16 @@ function renderStats() {
 // Backup and import. Import is always here, so a new phone can bring games in before it has any.
 function backupSection() {
   const any = state.games.length > 0;
-  return `<section class="sec"><h2>Backup</h2><p class="hint">${any ? `Your games are kept on this phone. Save a backup now and then (to Files or iCloud Drive, say), and import it to bring them back or move them to another phone. ${lastBackup() ? `Last backup ${esc(fmtDate(lastBackup().slice(0, 10)))}.` : 'No backup saved yet.'}` : 'Moving from another phone? Import the backup you saved there.'}</p>
+  return `<section class="sec" id="s-backup"><h2>Backup</h2><p class="hint">${any ? `Your games are kept on this phone. Save a backup now and then (to Files or iCloud Drive, say), and import it to bring them back or move them to another phone. ${lastBackup() ? `Last backup ${esc(fmtDate(lastBackup().slice(0, 10)))}.` : 'No backup saved yet.'}` : 'Moving from another phone? Import the backup you saved there.'}</p>
       <div class="card tools">${any ? '<button type="button" data-act="backup">Save a backup</button><button type="button" data-act="copy">Copy as CSV</button>' : ''}<label for="import">Import CSV<input type="file" id="import" accept=".csv,text/csv"></label></div></section>`;
 }
 
 // One faction: how you do with it in the year (or all time) being looked at.
 function renderFaction() {
-  const name = state.fac, f = fac(name), all = inView(), list = all.filter(g => g.faction === name);
+  const name = state.fac, f = fac(name), all = inView(), list = all.filter(g => g.faction === name), s0 = summary(list);
   const from = ['home', 'games', 'stats'].includes(state.from) ? state.from : 'stats';
   const top = `<a class="back" href="#${from === 'home' ? '' : from}">${svg('<path d="M15 5l-7 7 7 7"/>')}${{ home: 'Home', games: 'Games', stats: 'Stats' }[from]}</a>
-    <header class="fhead">${ftok(name, 'xl')}<div><h2>${esc(f.name)}</h2><p class="hint">${list.length ? `${plural(list.length, 'game')} in ${esc(periodName())}, ${pct(list.length, all.length)}% of yours` : ''}</p></div></header>`;
+    <header class="fhead">${ftok(name, 'xl')}<div><h2>${esc(f.name)}</h2><p class="hint">${list.length ? `${plural(list.length, 'game')} and ${plural(s0.w, 'win')} in ${esc(periodName())}, ${pct(list.length, all.length)}% of your games` : ''}</p></div></header>`;
   if (!list.length) return top + `<div class="card empty"><h2>No games with ${esc(f.short)} in ${esc(periodName())}</h2><p>${state.year === 'all' ? 'Log a game with it and it shows here.' : 'Pick All time at the top to see every year.'}</p></div>`;
   const s = summary(list), o = summary(all);
   const maxPl = Math.max(...list.map(g => g.players));
@@ -688,25 +779,29 @@ function renderFaction() {
   const vbs = name === 'Vagabond' ? group(list, g => g.vb) : [];
   const firstWin = list.find(g => g.place === 1), recent = list.slice(-5).reverse();
   const vs = s.rate > o.rate ? 'better than' : s.rate < o.rate ? 'below' : 'level with';
+  // Breakdowns by map, deck and game size say little with a handful of games, so they wait for 5.
+  const enough = list.length >= 5, faded = [vbs, ...(enough ? [maps, decks, sizes.length > 1 ? sizes : []] : [])].some(xs => xs.some(x => x.n < 3));
   return top + `<div class="card fhero" style="--c:${f.color}">
-      <div class="kpis"><div><b>${s.rate}%</b><small>Won (${plural(s.w, 'win')})</small></div><div><b>${one(s.avg)}</b><small>Average finish</small></div><div><b>${s.avgScore != null ? one(s.avgScore) : '–'}</b><small>Average score</small></div></div>
+      <div class="kpis"><div><b>${s.rate}%</b><small>Win rate</small></div><div><b>${one(s.avg)}</b><small>Avg finish</small></div><div><b>${s.avgScore != null ? one(s.avgScore) : '–'}</b><small>Avg score</small></div></div>
       <div class="formrow">${dots(s.form)}<span>${esc(streakText(s))}</span></div>
       ${list.length < all.length ? `<p class="cmp">That's ${vs} your ${o.rate}% overall.</p>` : ''}
     </div>
+    ${faded ? fadedNote : ''}
     <section class="sec"><h2>Where you finish</h2><p class="hint">${pct(places[0] + (places[1] || 0), s.n)}% in the top two.</p>
       <div class="card cols" role="img" aria-label="${places.map((c, i) => `${ord(i + 1)}: ${c}`).join(', ')}">${places.map((c, i) => `<div><b>${c}</b><span style="height:${Math.max(4, (100 * c) / most)}%"><i style="height:${i === 0 ? 100 : 0}%"></i></span><small>${ord(i + 1)}</small></div>`).join('')}</div></section>
     <section class="sec"><h2>Score over time</h2>${scoreChart('fac', list)}</section>
-    ${wins.length ? `<section class="sec"><h2>How you win</h2><div class="card rows">${wins.map(([l, c]) => `<div class="kv"><span>${l === 'Points' ? 'On points' : l === 'Dominance' ? 'By dominance' : 'In a coalition'}</span><span class="val">${c}</span></div>`).join('')}</div></section>` : ''}
-    ${vbs.length ? `<section class="sec"><h2>Characters</h2><div class="card rows">${vbs.map(x => statRow(ftok('Vagabond'), x.k, x)).join('')}</div></section>` : ''}
-    ${maps.length ? `<section class="sec"><h2>Maps</h2><div class="card rows">${maps.map(x => statRow(mtok(x.k), x.k, x)).join('')}</div></section>` : ''}
-    ${decks.length ? `<section class="sec"><h2>Card decks</h2><div class="card rows">${decks.map(x => statRow(dtok(x.k), x.k, x)).join('')}</div></section>` : ''}
-    ${sizes.length > 1 ? `<section class="sec"><h2>Player counts</h2><div class="card rows">${sizes.map(x => statRow(`<span class="tok round" style="--c:#56605A">${x.k}</span>`, `${x.k}-player games`, x)).join('')}</div></section>` : ''}
+    ${vbs.length ? `<section class="sec"><h2>Characters</h2>${rowsCard(vbs, x => statRow(ftok('Vagabond'), x.k, x))}</section>` : ''}
+    ${enough ? `${maps.length ? `<section class="sec"><h2>Maps</h2>${rowsCard(maps, x => statRow(mtok(x.k), x.k, x))}</section>` : ''}
+    ${decks.length ? `<section class="sec"><h2>Card decks</h2>${rowsCard(decks, x => statRow(dtok(x.k), x.k, x))}</section>` : ''}
+    ${sizes.length > 1 ? `<section class="sec"><h2>Game size</h2>${rowsCard(sizes, x => statRow(`<span class="tok round" style="--c:#56605A">${x.k}</span>`, `${x.k}-player games`, x))}</section>` : ''}`
+    : `<p class="hint" style="margin-top:22px">Maps, card decks and game size show here once you've played ${esc(f.short)} ${plural(5, 'time')}${state.year === 'all' ? '' : ` in ${state.year}`}.</p>`}
     <section class="sec"><h2>Records</h2><div class="card rows">
       <div class="kv"><span>Best score</span><span class="val">${s.top ? `${s.top.score}<br><small style="color:var(--ink3);font-weight:500">${esc(fmtDate(s.top.date))}</small>` : 'No scores yet'}</span></div>
       <div class="kv"><span>Longest winning streak</span><span class="val">${s.bestWin.n ? plural(s.bestWin.n, 'win') : 'No wins yet'}</span></div>
       <div class="kv"><span>First win</span><span class="val">${firstWin ? esc(fmtDate(firstWin.date)) : 'Not yet'}</span></div>
+      ${winRows(wins)}
     </div></section>
-    <section class="sec"><h2>Latest games</h2><div class="glist" style="margin-top:10px">${recent.map(gameItem).join('')}</div>
+    <section class="sec"><h2>Latest games</h2><div class="glist" style="margin-top:10px">${recent.map(g => gameItem(g, { noFaction: true })).join('')}</div>
       ${list.length > recent.length ? `<button type="button" class="recapbtn" style="margin-top:12px" data-act="facgames" data-f="${esc(name)}">All ${list.length} in Games</button>` : ''}</section>`;
 }
 
@@ -780,6 +875,7 @@ function render() {
   const lb = lastBackup(), due = state.games.length >= 10 && (!lb || Date.now() - Date.parse(lb) > 30 * 864e5);
   $('note').innerHTML = state.view === 'home' && due ? `<p class="note">${lb ? 'It\'s been a month since your last backup.' : 'Your games are only on this phone so far.'}<button type="button" data-act="backup">Save a backup</button></p>` : '';
   charts.clear();
+  $('sub').hidden = state.view !== 'home';
   for (const v of ['home', 'games', 'stats', 'faction']) {
     const el = $(`v-${v}`);
     el.hidden = v !== state.view;
@@ -790,11 +886,12 @@ function render() {
   document.querySelectorAll('nav.tabs a').forEach(a => (a.dataset.view === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   document.title = state.view === 'faction' ? `${fac(state.fac).short}: My Root record` : 'My Root record';
   drawCharts();
+  document.querySelectorAll('.filters,.quick').forEach(fadeEdge);
 }
 
 /* ---------- The log sheet ---------- */
 const segs = (id, name, items) => { $(id).innerHTML = items.map(([v, label]) => `<input type="radio" name="${name}" id="${name}-${v}" value="${esc(v)}"><label for="${name}-${v}">${label}</label>`).join(''); };
-segs('seg-status', 'status', [['done', 'Finished'], ['live', 'Still playing']]);
+segs('seg-status', 'status', [['setup', 'Setting up'], ['live', 'Playing'], ['done', 'Finished']]);
 segs('seg-players', 'players', [2, 3, 4, 5, 6].map(n => [n, n]));
 segs('seg-place', 'place', [1, 2, 3, 4, 5, 6].map(n => [n, ord(n)]));
 segs('seg-win', 'win', WINS);
@@ -807,7 +904,7 @@ $('seg-hirelings').innerHTML = '<span class="hh">Promoted</span><span class="hh"
   `<input type="checkbox" name="hireling" id="hireling-${i}-${sd}" value="${esc(v)}" data-card="${i}" data-side="${sd}"><label for="hireling-${i}-${sd}">${htok(v)}${esc(v)}</label>`).join('')).join('');
 const ticked = name => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(r => r.value);
 const setTicks = (name, vals) => document.querySelectorAll(`input[name="${name}"]`).forEach(r => { r.checked = vals.includes(r.value); });
-$('f-faction').innerHTML = '<option value="">Choose a faction</option>' + FACTIONS.map(f => `<option value="${esc(f.name)}">${esc(f.name)}</option>`).join('');
+segs('seg-faction', 'faction', FACTIONS.map(f => [f.name, `${ftok(f.name)}<span>${esc(f.short)}</span>`]));
 $('f-vb').innerHTML = '<option value="">Not sure</option>' + VAGABONDS.map(v => `<option value="${v}">${v}</option>`).join('');
 const radio = name => { const r = document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : ''; };
 const setRadio = (name, v) => { document.querySelectorAll(`input[name="${name}"]`).forEach(r => { r.checked = String(r.value) === String(v); }); };
@@ -816,13 +913,14 @@ function hireCount() {
   return { players, maxP, maxD: 3 - maxP, p: on.filter(r => r.dataset.side === 'p').length, d: on.filter(r => r.dataset.side === 'd').length };
 }
 function syncForm() {
-  const n = Number(radio('players')) || 6, live = radio('status') === 'live';
+  const st = radio('status'), n = Number(radio('players')) || 6, live = st !== 'done', setup = st === 'setup';
+  $('fac-later').hidden = !setup;
   document.querySelectorAll('input[name="place"]').forEach(r => { r.disabled = Number(r.value) > n; if (r.disabled && r.checked) r.checked = false; });
   $('fld-place').hidden = live; $('fld-score').hidden = live;
   $('fld-win').hidden = live || radio('place') !== '1';
-  $('fld-vb').hidden = $('f-faction').value !== 'Vagabond';
+  $('fld-vb').hidden = radio('faction') !== 'Vagabond';
   // A faction's own hireling can't be in its game. A game has three hirelings, and how many are promoted depends on the players.
-  const mine = $('f-faction').value, h = hireCount();
+  const mine = radio('faction'), h = hireCount();
   document.querySelectorAll('input[name="hireling"]').forEach(r => {
     const own = mine && HIRELINGS[r.dataset.card].faction === mine;
     if (own && r.checked) r.checked = false;
@@ -832,28 +930,41 @@ function syncForm() {
   const c = hireCount();
   $('hire-n').textContent = `${c.p} of ${c.maxP} promoted, ${c.d} of ${c.maxD} demoted with ${c.players} players`;
   $('hire-n').classList.toggle('over', c.p > c.maxP || c.d > c.maxD);
-  $('f-date-l').textContent = live ? 'Started' : 'Finished';
+  // What's picked, on the folded section's line.
+  const lm = ticked('landmark'), hn = ticked('hireling').length;
+  $('setup-sum').textContent = [lm.length ? lm.join(', ') : '', hn ? plural(hn, 'hireling') : ''].filter(Boolean).join('; ') || 'None picked';
+  $('f-date-l').textContent = setup ? 'Setup began' : live ? 'Started' : 'Finished';
   $('fld-started').hidden = live || !$('f-started').value;
-  $('f-save').textContent = live ? (state.editing ? 'Save game' : 'Start game') : state.finishing ? 'Save result' : 'Save game';
+  $('f-save').textContent = setup ? 'Save setup' : live ? (state.editing && !state.starting ? 'Save game' : 'Start game') : state.finishing ? 'Save result' : 'Save game';
 }
-// Switching between finished and still playing: the start date moves to where it belongs.
+// Switching between the stages: the dates move to where they belong.
+let lastStatus = 'done';
 function statusChanged() {
+  const was = lastStatus; lastStatus = radio('status');
+  const editingSetup = state.editing && state.games.find(g => g.id === state.editing)?.setup;
+  // Setup into play: play starts today. Into setup: show the landmarks and hirelings.
+  if (lastStatus === 'live' && was === 'setup' && editingSetup) { $('f-date').value = todayISO(); return; }
+  if (lastStatus === 'setup') { $('fld-setup').open = true; if ($('f-started').value) { $('f-date').value = $('f-started').value; $('f-started').value = ''; } return; }
   if (radio('status') === 'done') { if (!$('f-started').value && state.editing && state.games.find(g => g.id === state.editing)?.live) { $('f-started').value = $('f-date').value; $('f-date').value = todayISO(); } }
   else if ($('f-started').value) { $('f-date').value = $('f-started').value; $('f-started').value = ''; }
 }
-function openForm(g, finish = false) {
+// mode: 'finish' adds the result to a game being played; 'start' picks the faction for a game that was being set up.
+function openForm(g, mode = '') {
   state.editing = g ? g.id : null;
-  state.finishing = !!(g && g.live && finish);
-  const last = [...state.games].sort(byDate).pop();
-  $('f-title').textContent = !g ? 'Log a game' : state.finishing ? 'Add your result' : g.live ? 'Game in progress' : 'Edit game';
-  setRadio('status', g && g.live && !finish ? 'live' : 'done');
-  $('f-started').value = state.finishing ? g.date : g && g.started ? g.started : '';
-  $('f-date').value = state.finishing ? todayISO() : g ? g.date : todayISO();
+  state.finishing = !!(g && g.live && mode === 'finish');
+  state.starting = !!(g && g.setup && mode === 'start');
+  const last = [...state.games].sort(byDate).filter(x => !x.setup).pop();
+  $('f-title').textContent = !g ? 'Log a game' : state.finishing ? 'Add your result' : state.starting ? 'Pick your faction' : g.setup ? 'Game being set up' : g.live ? 'Game in progress' : 'Edit game';
+  setRadio('status', state.finishing || (g && !g.live) || !g ? 'done' : state.starting ? 'live' : g.setup ? 'setup' : 'live');
+  lastStatus = radio('status');
+  $('f-started').value = state.finishing ? (g.setup ? todayISO() : g.date) : g && g.started ? g.started : '';
+  $('f-date').value = state.finishing || state.starting ? todayISO() : g ? g.date : todayISO();
   $('f-score').value = g && g.score != null ? g.score : '';
   setRadio('players', g ? g.players : last ? last.players : 4);
   setRadio('place', g ? g.place : '');
   setRadio('win', g ? g.win || 'points' : 'points');
-  $('f-faction').value = g ? (FACTIONS.some(f => f.name === g.faction) ? g.faction : '') : '';
+  setRadio('faction', g && FACTIONS.some(f => f.name === g.faction) ? g.faction : '');
+  $('fld-setup').open = !!(g && g.setup && !state.starting && !state.finishing);
   $('f-vb').value = g ? g.vb : '';
   setRadio('map', g ? g.map : '');
   setRadio('deck', g ? g.deck : '');
@@ -865,9 +976,10 @@ function openForm(g, finish = false) {
   syncForm();
   $('scrim').hidden = false;
   document.body.style.overflow = 'hidden';
-  setTimeout(() => (state.finishing ? $('f-score') : g ? $('f-save') : $('f-date')).focus(), 30);
+  setTimeout(() => (state.finishing ? $('f-score') : state.starting ? $('seg-faction').querySelector('input') : g ? $('f-save') : $('f-date')).focus(), 30);
+  if (state.starting) setTimeout(() => $('seg-faction').closest('fieldset').scrollIntoView({ block: 'center' }), 60);
 }
-function closeForm() { $('scrim').hidden = true; document.body.style.overflow = ''; state.editing = null; state.finishing = false; }
+function closeForm() { $('scrim').hidden = true; document.body.style.overflow = ''; state.editing = null; state.finishing = false; state.starting = false; }
 
 let toastTimer;
 function toast(msg, undo) {
@@ -884,22 +996,23 @@ function save(ev) {
   ev.preventDefault();
   const err = m => { $('f-err').textContent = m; };
   if (state.error) return err('This browser isn\'t letting the app save.');
-  const live = radio('status') === 'live';
-  const date = $('f-date').value, players = Number(radio('players')), place = live ? null : Number(radio('place')), faction = $('f-faction').value;
+  const st = radio('status'), live = st !== 'done', setup = st === 'setup';
+  const date = $('f-date').value, players = Number(radio('players')), place = live ? null : Number(radio('place')), faction = radio('faction');
   const started = live ? '' : $('f-started').value;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return err(live ? 'Pick the date the game started.' : 'Pick the date the game finished.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return err(setup ? 'Pick the date setup began.' : live ? 'Pick the date the game started.' : 'Pick the date the game finished.');
   if (started && started > date) return err('The start date is after the finish date.');
   if (!players) return err('Pick how many players there were.');
   if (!live && !place) return err('Pick where you finished.');
-  if (!faction) return err('Pick your faction.');
+  if (!faction && !setup) return err('Pick your faction.');
   const hc = hireCount();
+  if (hc.p > hc.maxP || hc.d > hc.maxD) $('fld-setup').open = true;
   if (hc.p > hc.maxP) return err(`With ${hc.players} players, ${hc.maxP === 0 ? 'no hirelings are' : hc.maxP === 1 ? 'only one hireling is' : `only ${hc.maxP} hirelings are`} promoted.`);
   if (hc.d > hc.maxD) return err(`With ${hc.players} players, ${hc.maxD === 1 ? 'only one hireling is' : `only ${hc.maxD} hirelings are`} demoted.`);
   const scoreRaw = live ? '' : $('f-score').value.trim();
   const score = scoreRaw === '' ? null : Math.round(Number(scoreRaw));
   if (scoreRaw !== '' && !(score >= 0 && score <= 99)) return err('A score is a number from 0 to 99.');
   const old = state.editing && state.games.find(g => g.id === state.editing);
-  const data = { date, players, place, live, started: /^\d{4}-\d{2}-\d{2}$/.test(started) ? started : '', win: place === 1 ? radio('win') || 'points' : '', faction, vb: faction === 'Vagabond' ? $('f-vb').value : '', map: radio('map'), deck: radio('deck'), landmarks: ticked('landmark'), hirelings: ticked('hireling'), score, notes: $('f-notes').value.trim().slice(0, 200), added: old && old.added ? old.added : new Date().toISOString() };
+  const data = { date, players, place, live, setup, started: /^\d{4}-\d{2}-\d{2}$/.test(started) ? started : '', win: place === 1 ? radio('win') || 'points' : '', faction, vb: faction === 'Vagabond' ? $('f-vb').value : '', map: radio('map'), deck: radio('deck'), landmarks: ticked('landmark'), hirelings: ticked('hireling'), score, notes: $('f-notes').value.trim().slice(0, 200), added: old && old.added ? old.added : new Date().toISOString() };
   const id = state.editing || newId();
   // Goals this game reaches, worked out before saving so it doesn't depend on when the store reports back.
   const gy = Number(date.slice(0, 4)), had = new Set(goalStatus(gy).filter(x => x.done).map(x => x.G.k));
@@ -909,7 +1022,7 @@ function save(ev) {
   try {
     put(id, data);
     closeForm();
-    toast((live ? (old ? 'Game updated' : 'Game started') : old && old.live ? (place === 1 ? 'Win added' : `${ord(place)} place added`) : old ? 'Game updated' : place === 1 ? 'Win logged' : `${ord(place)} place logged`) + goalNote);
+    toast((setup ? (old ? 'Setup updated' : 'Setup saved') : live ? (old && !old.setup ? 'Game updated' : 'Game started') : old && old.live ? (place === 1 ? 'Win added' : `${ord(place)} place added`) : old ? 'Game updated' : place === 1 ? 'Win logged' : `${ord(place)} place logged`) + goalNote);
   } catch (e) {
     err(problem(e));
   } finally { $('f-save').disabled = false; }
@@ -930,10 +1043,11 @@ function remove() {
 }
 
 /* ---------- Backup ---------- */
-// Date is the day a game finished, or started for one still being played (Status "In progress", no place yet).
+// Date is the day a game finished, or started for one still being played (Status "In progress", no place yet),
+// or the day setup began for one being set up (Status "Setting up", where the faction can be blank).
 const HEAD = ['Date', 'Place', 'Players', 'Win type', 'Faction', 'Vagabond', 'Map', 'Deck', 'Score', 'Notes', 'Landmarks', 'Hirelings', 'Started', 'Status'];
 const csvCell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-const toCSV = () => [HEAD, ...[...state.games].sort(byDate).map(g => [g.date, g.place ?? '', g.players, g.win, g.faction, g.vb, g.map, g.deck, g.score ?? '', g.notes, g.landmarks.join('; '), g.hirelings.join('; '), g.started, g.live ? 'In progress' : 'Finished'])].map(r => r.map(csvCell).join(',')).join('\n') + '\n';
+const toCSV = () => [HEAD, ...[...state.games].sort(byDate).map(g => [g.date, g.place ?? '', g.players, g.win, g.faction, g.vb, g.map, g.deck, g.score ?? '', g.notes, g.landmarks.join('; '), g.hirelings.join('; '), g.started, g.setup ? 'Setting up' : g.live ? 'In progress' : 'Finished'])].map(r => r.map(csvCell).join(',')).join('\n') + '\n';
 function parseCSV(text) {
   const rows = []; let row = [], cell = '', q = false;
   for (let i = 0; i < text.length; i++) {
@@ -950,16 +1064,16 @@ async function importCSV(file) {
   const head = (rows.shift() || []).map(h => h.trim().toLowerCase());
   const at = name => head.indexOf(name);
   if (at('date') < 0 || at('place') < 0 || at('faction') < 0) return toast('That file needs Date, Place and Faction columns.');
-  const keyOf = g => [g.date, g.live ? 'live' : g.place, g.faction, g.map, g.score ?? ''].join('|');
+  const keyOf = g => [g.date, g.setup ? 'setup' : g.live ? 'live' : g.place, g.faction, g.map, g.score ?? ''].join('|');
   const seen = new Set(state.games.map(keyOf));
   let added = 0, skipped = 0;
   const fresh = [];
   for (const r of rows) {
     const get = n => (at(n) >= 0 ? String(r[at(n)] ?? '').trim() : '');
     const split = v => v.split(/[;|]/).map(x => x.trim()).filter(Boolean);
-    const raw = { live: /progress|playing/i.test(get('status')), started: get('started'), landmarks: split(get('landmarks')).map(x => LANDMARKS.find(l => l[0].toLowerCase() === x.toLowerCase())?.[0] || x), hirelings: split(get('hirelings')), date: get('date'), place: get('place'), players: get('players') || 4, win: get('win type').toLowerCase(), faction: FACTIONS.find(f => f.name.toLowerCase() === get('faction').toLowerCase() || f.short.toLowerCase() === get('faction').toLowerCase())?.name || get('faction'), vb: get('vagabond'), map: get('map'), deck: get('deck'), score: get('score'), notes: get('notes') };
+    const raw = { live: /progress|playing|setting|setup|draft/i.test(get('status')), setup: /setting|setup|draft/i.test(get('status')), started: get('started'), landmarks: split(get('landmarks')).map(x => LANDMARKS.find(l => l[0].toLowerCase() === x.toLowerCase())?.[0] || x), hirelings: split(get('hirelings')), date: get('date'), place: get('place'), players: get('players') || 4, win: get('win type').toLowerCase(), faction: FACTIONS.find(f => f.name.toLowerCase() === get('faction').toLowerCase() || f.short.toLowerCase() === get('faction').toLowerCase())?.name || get('faction'), vb: get('vagabond'), map: get('map'), deck: get('deck'), score: get('score'), notes: get('notes') };
     const g = clean('x', raw);
-    if (!g || !g.faction || g.faction === 'Unknown') { skipped++; continue; }
+    if (!g || (!g.setup && (!g.faction || g.faction === 'Unknown'))) { skipped++; continue; }
     const key = keyOf(g);
     if (seen.has(key)) { skipped++; continue; }
     seen.add(key);
@@ -988,12 +1102,15 @@ async function backup() {
 
 /* ---------- Events ---------- */
 document.addEventListener('click', async e => {
+  const jump = e.target.closest('[data-jump]');
+  if (jump) { e.preventDefault(); const t = $(`s-${jump.dataset.jump}`); if (t) t.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); return; }
   const el = e.target.closest('[data-act]');
   if (!el) return;
   const act = el.dataset.act;
   if (act === 'new') openForm(null);
   else if (act === 'edit') { const g = state.games.find(x => x.id === el.dataset.id); if (g) openForm(g); }
-  else if (act === 'finish') { const g = state.games.find(x => x.id === el.dataset.id); if (g) openForm(g, true); }
+  else if (act === 'finish') { const g = state.games.find(x => x.id === el.dataset.id); if (g) openForm(g, 'finish'); }
+  else if (act === 'start') { const g = state.games.find(x => x.id === el.dataset.id); if (g) openForm(g, 'start'); }
   else if (act === 'facgames') { state.filter = { faction: el.dataset.f, map: '', result: '' }; location.hash = 'games'; }
   else if (act === 'recap') openRecap(Number(el.dataset.y));
   else if (act === 'goals') openGoals(Number(el.dataset.y));
